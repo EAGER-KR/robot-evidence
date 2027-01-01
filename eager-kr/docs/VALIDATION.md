@@ -27,7 +27,7 @@ The public reconstruction exploits the shared vocabulary. It checks exact encode
 
 ## Original 0.1.0 comparison
 
-The paper used [0.1.0](https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). The first four rows below have public checks. Version 0.1.1 adds two context tests. The remaining rows report checks from the original pilot environment. Those drivers use private archives and are excluded from this distribution along with the per-trajectory data. The [public study scripts](../../README.md#reproduction-map) cover the three original enumerations and the H2 aggregates.
+The paper used [0.1.0](https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). The first four rows below have public checks. Version 0.1.1 adds two context tests. The remaining rows report checks from the original pilot environment. Those drivers use private archives and are excluded from this distribution along with the per-trajectory data. The [public study scripts](../../README.md#reproduction-map) cover the three original enumerations and the H2 aggregates.
 
 | Driver | Reference | Result |
 | --- | --- | --- |
