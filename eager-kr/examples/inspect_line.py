@@ -12,7 +12,8 @@ print(job.grant("inspect"))
 for report, acquisition, value in [("r1", "A", 87), ("r2", "A", 87), ("r3", "B", 91)]:
     job.measure(report, acquisition, "gauge", value, "kPa")
     result = job.review("inspect", current=True)
-    print(report, result.steps[-1], result.violate, result.status)
+    print(result.explain_reports()[-1])
+    print("EAGER returned", result.status)
 print(result.explain())
 assert result.status == "review"
 result.graph.export("evidence.json")
