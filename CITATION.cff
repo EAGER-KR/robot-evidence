@@ -7,6 +7,6 @@ authors:
     given-names: Kaushik
   - family-names: Abdul-Muumin
     given-names: Ashraf
-version: "0.2.0"
+version: "0.3.0"
 repository-code: "https://github.com/EAGER-KR/robot-evidence"
 url: "https://eager-kr.github.io/robot-evidence/"

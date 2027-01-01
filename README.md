@@ -4,18 +4,40 @@
 
 [Interactive companion](https://eager-kr.github.io/robot-evidence/) · [Framework](https://eager-kr.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://eager-kr.github.io/robot-evidence/#exchange) · [Joint state explorer](https://eager-kr.github.io/robot-evidence/#joint) · [Experiments](https://eager-kr.github.io/robot-evidence/#study1) · [Unitree H2](https://eager-kr.github.io/robot-evidence/#pilot)
 
+EAGER reviews a requested operation using evidence and local permission. You supply a condition, reports, the permitted sources and the proposed action. You receive a graph, a delivery-by-delivery explanation and a decision. No device is controlled.
+
+**[Try the playground](https://eager-kr.github.io/robot-evidence/guide.html)** · [Ten Python tutorials](https://eager-kr.github.io/robot-evidence/learn.html) · [Notebook](eager-kr/docs/course.ipynb) · [Input and output reference](eager-kr/docs/STUDIO.md)
+
 ## Start here
 
-EAGER checks whether a proposed operation has enough corroborating observations and local approval to go to a controller. Try a pressure inspection in which a repeated report counts only once.
+Suppose two distinct high pressure readings are required for an inspection. A report about the same sample arrives twice. Follow the two paths into A, then add B in the playground.
+
+```mermaid
+flowchart TD
+  R1["Report r1 · 87 kPa"] --> A["Sample A"]
+  R2["Report r2 · 87 kPa"] --> A
+  R3["Report r3 · 91 kPa"] --> B["Sample B"]
+  A --> V["Both exceed 80 kPa"]
+  B --> V
+  V --> C["Candidate · inspect"]
+  C --> D["Review request"]
+  G["Local grant for inspection"] --> D
+  F["Current readings"] --> D
+  D --> P["Controller pending"]
+```
+
+Use a new directory, Git and Python 3.10 or later. The example writes three files into the working directory, replacing existing files with the same names.
 
 ```bash
 git clone https://github.com/EAGER-KR/robot-evidence.git
-cd robot-evidence/eager-kr
-python -m pip install .
-python examples/start.py
+cd robot-evidence
+python -m pip install ./eager-kr
+mkdir practice
+cd practice
+python ../eager-kr/examples/inspect_line.py
 ```
 
-Expect two holds and then a referral for review. The distinct observation count progresses from 1 to 1 to 2. The core requires Python 3.10+ and no third-party runtime packages.
+Expect two holds and then review. Sample A counts once. Sample B brings the total to two. Open **review.svg** to inspect the paths, **evidence.json** for the graph and **private.json** for the full local record. Import private.json into the [playground](https://eager-kr.github.io/robot-evidence/guide.html) to verify the result. Keep private records local.
 
 | I want to | Start here |
 |---|---|
@@ -25,7 +47,7 @@ Expect two holds and then a referral for review. The distinct observation count 
 | Reproduce the studies | [Replication map](#reproduction-map) · [Validation scope](eager-kr/docs/VALIDATION.md) |
 | Identify the evaluated code, current version and reuse terms | [Release record](RELEASES.md) · [Citation](CITATION.cff) |
 
-Return to the repository root before following the research instructions below.
+Run `cd ..` to return to the repository root before following the research instructions below.
 
 ## Research problem
 
