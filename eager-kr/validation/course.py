@@ -38,7 +38,7 @@ job.measure("r3", "B", "camera", 0.02, "ratio")
 '''
 
 lesson("Read the evidence",
-       "A supervisor wants to inspect a line after high pressure. The assumption is that pressure is at most 80 kPa. An acquisition is one sampling event. A report is an assertion about it. Predict whether one reading of 87 kPa suffices when two distinct acquisitions are required.",
+       "A pressure gauge sends measurements to a computer that runs EAGER. A supervisor asks the computer to refer an inspection request to the controller. The assumption is that pressure is at most 80 kPa. An acquisition is one sampling event. A report is an assertion about it. Predict whether one reading of 87 kPa suffices when two distinct acquisitions are required.",
        pressure+'''
 row = job.measure("r1", "A", "gauge", 87, "kPa")
 result = job.review("inspect", current=True)
@@ -53,13 +53,14 @@ assert job.review("inspect", current=True).status == "hold"
 print("Still held. Only A was observed.")''')
 
 lesson("Build a first application",
-       "Create a fresh Python file. The local supervisor may request inspection when pressure violates the assumption. The same acquisition arrives as r1 and r2. Predict the distinct count at each step.",
+       "Create a fresh Python file. The receiver has permission to refer the supervisor’s inspection request when two readings exceed 80 kPa and no reading contradicts them. The same acquisition arrives as r1 and r2. Predict the distinct count at each step.",
        pressure+'''
 print(job.grant("inspect"))
 for report, acquisition, value in [("r1", "A", 87), ("r2", "A", 87), ("r3", "B", 91)]:
     job.measure(report, acquisition, "gauge", value, "kPa")
     result = job.review("inspect", current=True)
-    print(report, result.steps[-1], result.violate, result.status)
+    print(result.explain_reports()[-1])
+    print("EAGER returned", result.status)
 print(result.explain())
 assert result.status == "review"
 result.graph.export("evidence.json")
@@ -73,7 +74,7 @@ assert refused.status == "veto"
 print(refused.explain())''')
 
 lesson("Construct a graph directly",
-       "Start with an explicit procedure and two symbolic assertions. Each delivery connects a source, report ID, acquisition, model and assumption. Predict how many acquisitions these two assertions contribute.",
+       "Two warehouse stations send reports about the same image of an aisle. Each station says that the aisle is clear. Each delivery connects a source, report ID, acquisition, model and assumption. Predict how many acquisitions these two assertions contribute.",
        '''from eager_kr import Observation, ObservationGraph, Procedure, Scenario
 
 p = Procedure("bay-2", "v1", "aisle_free", "dispatch", "reroute", "observer")
@@ -125,7 +126,7 @@ assert strict.interpret(5, "C") == "violate"
 print(strict.interpret(5, "C"))''')
 
 lesson("Follow disagreement over time",
-       "Two cameras may describe one frame. Examine all prefixes of a seal review, including the empty graph. Predict what happens when a third frame contradicts the first two.",
+       "A camera can send more than one report about the same frame. Examine all prefixes of a seal review, including the empty graph. Predict what happens when a third frame contradicts the first two.",
        seal+'''
 job.grant("release")
 job.measure("r4", "C", "camera", 0.12, "ratio")
@@ -143,7 +144,7 @@ assert result.status == "hold"
 print(result.explain())''')
 
 lesson("Inspect a permission",
-       "A seal appears intact. A supervisor has permission to reinspect a defective seal. Predict whether this grant applies and whether a different request has permission.",
+       "A camera sends two images whose defect scores indicate an intact seal. A supervisor has permission to reinspect a defective seal. Predict whether this grant applies and whether a different request has permission.",
        seal+'''
 a = job.authorization("reinspect")
 print(a)
@@ -164,7 +165,7 @@ assert result.permission == "missing" and result.controller == "not reached"
 print(result.explain())''')
 
 lesson("Explain a compound decision",
-       "A robot may realign a probe and brace a socket. The first bit indicates realignment and the second bracing. Inspect two reports from different frames that agree on realignment. Predict whether the full motion can be selected.",
+       "A camera sends the robot two recommendations. The planner asks whether the robot should realign a probe and whether it should also brace the socket. The first bit indicates realignment and the second bracing. Inspect two reports from different frames that agree on realignment. Predict whether the full motion can be selected.",
        '''from eager_kr import Authority, Binding, EvidenceGraph, Receiver, Report, ReviewPolicy, Scope
 
 scope = Scope("trial", "v2", "insertion")
@@ -219,7 +220,7 @@ assert result.status == "review"
 print(result.explain())''')
 
 lesson("Diagnose a hold",
-       "Look for excluded reports before collecting more data. A second payload reuses the first report ID. Predict whether the original survives.",
+       "A gauge sends two different measurements under the same report ID. The receiver cannot tell which assertion the ID identifies. Predict whether the original survives.",
        pressure+'''
 job.grant("inspect")
 job.measure("r1", "A", "gauge", 87, "kPa")
@@ -279,6 +280,18 @@ def run(code, namespace):
 
 def build():
     nav, sections, cells = [], [], []
+    concepts = [
+        "The gauge sends the reading. The receiver compares that value with the limit. The word violate describes the condition being tested. It does not mean the supervisor did anything wrong.",
+        "The supervisor supplies the request. The person configuring the receiver decides which requests the supervisor is allowed to make. The grant records that permission. Each measurement still needs a separate identity.",
+        "The east and west stations are sources. A is the image they both saw. A report is a message about an image. The two stations can therefore send different messages without producing a second image.",
+        "The logger supplies a number and its unit. The receiver applies the comparison you specify. EAGER cannot infer whether an unlabeled number is a measurement in Celsius or Fahrenheit.",
+        "The receiving computer remembers each report, including copies. You can inspect what it would have concluded after the first message, after the first two messages and after every subsequent message.",
+        "A local permission names both an operation and the condition under which the supervisor may request it. The camera reports what it sees. Its assessment cannot give anyone permission to release a package.",
+        "The camera encodes each recommendation with two digits. For example, 10 means realign without bracing. The receiver can answer the planner’s first question even if the two images disagree on the second digit.",
+        "Each station saves its own reports. The dispatcher reads both files into a separate receiving computer. The dispatcher decides which sources to accept and which operations to permit locally.",
+        "The receiver checks message identities before counting measurements. A mistaken identifier can change the interpretation of an earlier message. This is why the receiver retains the original reports.",
+        "A scale reports the mass of each sample. The operator asks to label the batch. A saved review records what the receiver knew at that time. You can revisit that decision after the operator loses permission."
+    ]
     def cell(kind, body, output=""):
         c = dict(cell_type=kind, metadata={}, source=body.splitlines(True))
         if kind == "code":
@@ -295,27 +308,27 @@ def build():
                 output = run(code, ns)
                 if i == 7:
                     picture = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 142" role="img"><title>Two reports agree only on alignment</title><path d="M180 36L480 36M180 106L480 36M180 36L480 106M180 106L480 106" stroke="#145744" fill="none"/>'
-                    for x,y,t in [(10,12,"Frame A · 10"),(10,82,"Frame B · 11"),(480,12,"Alignment 1 · Review"),(480,82,"Joint disagreement · Hold")]:
+                    for x,y,t in [(10,12,"A · Realign only"),(10,82,"B · Realign and brace"),(480,12,"Alignment 1 · Review"),(480,82,"Joint disagreement · Hold")]:
                         picture += f'<rect x="{x}" y="{y}" width="{180 if x==10 else 250}" height="48" rx="7" fill="#e5f3ef"/><text font-family="sans-serif" x="{x+12}" y="{y+30}">{t}</text>'
-                    picture += '</svg>'
+                    picture += '<rect x="210" y="47" width="238" height="49" fill="white"/><text x="229" y="66" font-size="15">The receiver compares</text><text x="229" y="86" font-size="15">both recommendations.</text></svg>' 
                 else:
                     picture = ns["result"].svg()
                 expected = run(answer, ns)
             finally:
                 os.chdir(original)
         nav.append(f'<a href="#lesson-{i}">{i:02} · {title}</a>')
-        cell("markdown", f"## {i}. {title}\n{intro}")
+        cell("markdown", f"## {i}. {title}\n{intro}\n\n{concepts[i-1]}")
         cell("code", code, output)
         if i != 7:
             cell("code", "from IPython.display import display\ndisplay(result)\n")
         cell("markdown", outcome+"\n\n**Exercise** "+question)
         cell("code", answer, expected)
         sections.append(f'''<article class="card" id="lesson-{i}"><small>Lesson {i:02} / 10</small>
-<h2>{title}</h2><p>{escape(intro)}</p>
+<h2>{title}</h2><p>{escape(intro)}</p><p>{escape(concepts[i-1])}</p><h3>What the program does</h3>
 <div class="actions"><button data-copy="c{i}">Copy Python</button><button data-file="c{i}">Download script</button><button data-svg="v{i}">Save diagram</button></div>
-<pre id="c{i}" tabindex="0">{escape(code)}</pre><h3>Expected output</h3>
+<pre id="c{i}" tabindex="0">{escape(code)}</pre><h3>What you should see when the script runs</h3>
 <pre tabindex="0">{escape(output)}</pre><div class="scroll" tabindex="0" id="v{i}">{picture}</div>
-<p>{escape(outcome)}</p><div class="hint"><b>Exercise</b> · {escape(question)}</div>
+<h3>Why the result follows</h3><p>{escape(outcome)}</p><div class="hint"><b>Exercise</b> · {escape(question)}</div>
 <details><summary>Check your solution</summary><p>Append this to the script.</p><pre tabindex="0">{escape(answer)}</pre><pre tabindex="0">{escape(expected)}</pre></details></article>''')
     book = dict(cells=cells, nbformat=4, nbformat_minor=4,
                 metadata=dict(kernelspec=dict(display_name="Python 3",language="python",name="python3")))
