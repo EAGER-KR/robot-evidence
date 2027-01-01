@@ -4,9 +4,13 @@
 
 [Interactive companion](https://eager-kr.github.io/robot-evidence/) · [Framework](https://eager-kr.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://eager-kr.github.io/robot-evidence/#exchange) · [Joint state explorer](https://eager-kr.github.io/robot-evidence/#joint) · [Experiments](https://eager-kr.github.io/robot-evidence/#study1) · [Unitree H2](https://eager-kr.github.io/robot-evidence/#pilot)
 
-EAGER reviews a requested operation using evidence and local permission. You supply a condition, reports, the permitted sources and the proposed action. You receive a graph, a delivery-by-delivery explanation and a decision. No device is controlled.
+A supervisor wants to inspect a production line. A gauge sends the receiving computer three reports about high pressure. Two reports describe the same measurement. How can the computer determine whether the supervisor has enough evidence and permission to ask the equipment controller for an inspection?
+
+EAGER runs on the receiving computer. It identifies which observations the reports describe, checks whether they agree and consults the supervisor’s local permissions. The controller may still refuse the request. EAGER itself never operates the equipment.
 
 **[Try the playground](https://eager-kr.github.io/robot-evidence/guide.html)** · [Ten Python tutorials](https://eager-kr.github.io/robot-evidence/learn.html) · [Notebook](eager-kr/docs/course.ipynb) · [Input and output reference](eager-kr/docs/STUDIO.md)
+
+**[Try the telescope review](https://eager-kr.github.io/robot-evidence/guide.html#telescope)** · [Run the acceptance notebook](eager-kr/examples/observatory.ipynb). Three exposures yield four reports. Predict the effect of a duplicate, a revoked grant and a contrary observation.
 
 ## Start here
 
@@ -37,7 +41,11 @@ cd practice
 python ../eager-kr/examples/inspect_line.py
 ```
 
-Expect two holds and then review. Sample A counts once. Sample B brings the total to two. Open **review.svg** to inspect the paths, **evidence.json** for the graph and **private.json** for the full local record. Import private.json into the [playground](https://eager-kr.github.io/robot-evidence/guide.html) to verify the result. Keep private records local.
+The gauge first measures 87 kPa and sends a report about measurement A. Its second report describes A again. EAGER returns `hold` both times because the facility requires two different measurements above 80 kPa. The gauge then measures 91 kPa and reports measurement B. The receiving computer checks the supervisor’s permission and returns `review`. The controller may now consider the request.
+
+- Open **review.svg** in your browser. The arrows show why reports r1 and r2 both refer to measurement A.
+- Open **evidence.json** in a text editor. Compare the report names with the measurement names. This is the information a second station can receive.
+- Choose **Import JSON** in the [playground](https://eager-kr.github.io/robot-evidence/guide.html) and load **private.json**. The browser checks whether it can reproduce the decision using the recorded local permissions. Keep this file private.
 
 | I want to | Start here |
 |---|---|
