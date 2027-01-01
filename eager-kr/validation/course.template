@@ -1,61 +1,109 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learn EAGER · Ten Python tutorials</title><link rel="stylesheet" href="studio.css">
-<style>article svg{width:100%;min-width:700px;height:auto}article pre{white-space:pre-wrap;overflow-wrap:anywhere}article pre[id]{white-space:pre}article .scroll{margin:18px 0}</style></head>
-<body><a class="skip" href="#install">Skip to installation</a>
-<nav><a class="logo" href="./">◈ EAGER</a><a href="./">Research</a><a href="guide.html">Playground</a><a href="learn.html" aria-current="page">Learn Python</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
-<main><header><div><small>Python 3.10+ &nbsp; / &nbsp; EAGER 0.3.0</small><h1>How does EAGER decide whether a request can go to a controller?</h1><p>These lessons follow the information from the person or device that reports an observation to the computer that reviews a request. You can read the first example without installing anything.</p></div><div class="actions"><a class="button primary" href="guide.html">Open playground</a><a class="button" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Jupyter notebook ↗</a></div></header>
-<div class="course"><aside aria-label="Course index"><a href="#start">Start with the problem</a><a href="#install">Install and run</a>{{nav}}
-<a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Data formats &amp; API ↗</a></aside>
-<div style="min-width:0"><article class="card" id="start"><h2>Why would three reports count as two measurements?</h2>
-<p>A supervisor wants a production line inspected. A gauge measures pressure in the line. The receiving computer runs EAGER to decide whether the supervisor’s request should go to the equipment controller. The controller can still refuse the inspection.</p>
-<p>For this example, the facility has given the supervisor permission to request an inspection when two different measurements exceed 80 kilopascals (kPa). If another measurement is at or below that limit, the facility requires the disagreement to be resolved first.</p>
-<div class="hint"><strong>The first report</strong><p>The gauge measures 87 kPa. We call that measurement A. The gauge sends its value in a message called r1. EAGER waits because the receiving computer has only one measurement above the limit.</p>
-<strong>The second report</strong><p>The computer receives another message, r2, about measurement A. The gauge has taken no new measurement. EAGER still has only one reason to believe the pressure is too high.</p>
-<strong>The third report</strong><p>The gauge measures 91 kPa and sends report r3 about this new measurement, B. The receiving computer now has two distinct measurements above the limit. EAGER checks the supervisor’s permission and finds that the controller may consider the request.</p></div>
-<p><a href="guide.html">Watch the reports arrive in the playground</a>. Select <b>Next report</b> twice. Look for the two arrows that meet at measurement A. Select the next report once more to see what changes when the gauge reports 74 kPa.</p>
-<h3>What does the program actually decide?</h3>
-<p>When EAGER returns <code>hold</code>, the receiving computer must withhold the request. When it returns <code>review</code>, the controller may consider it. The controller’s response comes from outside EAGER. A refusal produces <code>veto</code> and an approval produces <code>clear</code>. None of these values turns on a machine.</p>
-<h3>How the example becomes a Python program</h3>
-<p>You tell the program which condition to test, who may send observations, and who is asking for the inspection. The example names the condition <code>pressure_ok</code>. The comparison <code>pressure &lt;= 80</code> defines what that name means. When a measurement exceeds the limit, the program records <code>violate</code>. That word describes the pressure condition. It says nothing about whether the supervisor has permission.</p>
-<p>The receiver keeps that permission in a separate record called a <em>grant</em>. Sending a copy of the measurement to another receiving station does not give that station the same permission.</p></article>
-<article id="install" class="card"><h2>Run the example on your computer</h2>
-<p>Use a terminal with Git and Python 3.10 or later installed. The first command downloads the project. The second opens the project directory. The third creates an isolated Python environment so the example can use its own installed package.</p>
-<button data-copy="installcode">Copy commands</button>
-<pre id="installcode" tabindex="0">git clone https://github.com/EAGER-KR/robot-evidence.git
-cd robot-evidence
-python -m venv .venv</pre>
-<p>Activate with <code>source .venv/bin/activate</code> on macOS or Linux, or <code>.venv\Scripts\Activate.ps1</code> in Windows PowerShell. Then run</p>
-<button data-copy="install2">Copy commands</button>
-<pre id="install2" tabindex="0">python -m pip install ./eager-kr
-python -c "import eager_kr; print(eager_kr.__version__)"
-mkdir practice
-cd practice
-python ../eager-kr/examples/inspect_line.py</pre>
-<p>The version command should print <code>0.3.0</code>. The example then prints the supervisor’s permission and describes how EAGER interpreted each message. Look for <code>hold</code> after r1, <code>hold</code> again after r2, and <code>review</code> after r3. The supervisor is still waiting for the controller’s answer.</p>
-<h3>What did the script save?</h3>
-<p>The script creates three files in the <code>practice</code> folder. Running it again replaces these files, so copy them first if you want to preserve an earlier run.</p>
-<ul><li>Open <b>review.svg</b> in a browser. Follow the arrows from the gauge to its reports. Reports r1 and r2 both point to A. This picture helps you check why the count stayed at one.</li>
-<li>Open <b>evidence.json</b> in a text editor. Each entry describes a report. The field <code>report</code> names the message. The field <code>acquisition</code> names the measurement. A second receiver can read this file and apply its own permissions.</li>
-<li>In the <a href="guide.html">playground</a>, choose <b>Import JSON</b> and select <b>private.json</b>. This file also records the supervisor’s permission and the decision. The browser repeats the checks and tells you whether it obtained the same result. Keep this record private.</li></ul>
-<h3>How to use each lesson</h3>
-<p>In lesson 1, choose <b>Download script</b>. Move the downloaded file to your practice folder and run <code>python lesson-1.py</code> there. The lesson shows what the script should print. Use the same process for later lessons, changing the filename to match the downloaded script.</p>
-<p>If you already use Jupyter, open <code>eager-kr/docs/course.ipynb</code> from the project directory and select a Python environment that has EAGER installed. Each lesson starts a separate example. Run its code cells from top to bottom.</p>
-<p>After lesson 10, try the <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/examples/observatory.ipynb">telescope application</a>. The astronomer needs three distinct images. Decide whether an archive copy should count as a new image before you run it.</p></article>
-{{lessons}}</div></div></main>
-<footer>University of Alabama · MIND Lab &nbsp; / &nbsp; <a href="#install">Back to installation</a></footer>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · EAGER for Python</title>
+<link rel="stylesheet" href="tutorial.css?v=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav><a class="brand" href="./">◈ EAGER</a><a href="guide.html" {{first}}>Getting started</a><a href="agent.html" {{second}}>Agent integration</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">API reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
+<main id="main">
+<!--FIRST-->
+<h1>Getting started with EAGER</h1>
+<p class="lead">EAGER is a Python library that checks whether the observations and permissions available to your program justify a proposed action. Your program calls <code>review()</code> and receives a decision it can use to wait or ask a controller for approval.</p>
+<p><strong>You run one Python script.</strong> The script imports EAGER and supplies the data. You do not need a running agent, a server, a robot or an API key. EAGER runs inside the script and never operates equipment.</p>
+<div class="jump"><a href="#install">Install and run</a><a href="#inputs">Understand the inputs</a><a href="#result">Use the result</a></div>
+
+<h2 id="example">Review an inspection request</h2>
+<p>A supervisor wants to inspect a production line. For this example, the supervisor has permission to request an inspection if two separate pressure measurements exceed 80 kilopascals (kPa) and no measurement contradicts them. The script supplies the readings as numbers.</p>
+<section class="movie" aria-label="Animated Python example">
+<div class="controls">
+<button id="play" class="accent">▶ Play example</button>
+<button id="back" aria-label="Previous step">←</button><span id="position">1 of 5</span>
+<button id="next">Next step →</button>
+<label class="switch"><input type="checkbox" id="motion"> Motion</label>
+</div>
+<div class="progress" aria-label="Choose a step">
+<button>1. Rule</button><button>2. Permission</button><button>3. First reading</button><button>4. Copy</button><button>5. Decision</button>
+</div>
+<div id="frame" aria-live="polite" aria-atomic="true">
+<h3 id="heading"></h3>
+<div class="scene" id="scene"></div>
+<p id="explanation"></p>
+<div class="terminal"><div><div class="caption">Your Python script</div><pre id="call" tabindex="0"></pre></div><div><div class="caption">Printed by Python</div><pre id="output" tabindex="0"></pre></div></div>
+</div>
+<div class="source">Each step continues the same script. The code and output were recorded by running EAGER 0.3.0. <a href="eager-kr/examples/first_review.py" download>Download the script</a></div>
+</section>
+<noscript>Enable JavaScript for playback or follow the complete script and output below.</noscript>
+<script type="application/json" id="recording">{{frames}}</script>
+<script src="tutorial.js?v=1" defer></script>
+
+<section id="install" class="reading">
+<h2>Install and run the example</h2>
+<p>Use Python 3.10 or later and Git. Open a terminal in a folder where you want to keep the project. These commands download the repository, install EAGER in your current Python environment and run the script you just saw.</p>
+{{install}}
+<p>If you already have the current repository, open its <code>robot-evidence</code> folder and run only the last two commands. The script prints its results and exits. It creates no files and starts no background processes.</p>
+<details><summary>View the complete script</summary>{{code}}</details>
+<h3>Expected output</h3>
+<pre class="expected" tabindex="0">{{output}}</pre>
+<p>The two <code>hold</code> results mean your program must wait. The final <code>review</code> means the program can now ask the controller for a decision. The script stops there. The last sentence comes from your own <code>print()</code> call.</p>
+</section>
+<section id="inputs" class="reading">
+<h2>Understand the inputs</h2>
+<p>The program creates a <code>Scenario</code> named <code>job</code>. It stores the rule, reports and permissions for one run. Each call to <code>measure()</code> adds a report to its evidence graph. You can start with ordinary numbers and strings. EAGER builds the graph as you add reports.</p>
+<h3>1. Define what to check</h3>
+<p><code>Rule</code> tests whether pressure is at most 80 kPa. <code>Procedure</code> names two possible operations. If the readings meet that condition, the relevant operation is <code>resume</code>. If they exceed the limit, it is <code>inspect</code>. The word <code>violate</code> means a reading exceeds the limit.</p>
+<details><summary>Understand the names in Procedure</summary><p>You choose <code>run_1</code> to identify this run, <code>v1</code> to identify the procedure revision and <code>pressure_ok</code> to name the condition. The name <code>limit_check</code> identifies the comparison method. It does not load a trained model. Create a new scenario for a new run.</p></details>
+<h3>2. Supply the local policy</h3>
+<p>The script accepts readings from <code>gauge</code> and names <code>supervisor</code> as the requester. These are identifiers. EAGER does not connect to a gauge or contact a person. <code>minimum=2</code> sets the number of distinct observations required. <code>job.grant("inspect")</code> records the example’s permission in memory. In your application, obtain that permission from your own authorization policy.</p>
+<h3>3. Pass the observations</h3>
+<p>Each row below supplies the five arguments of one <code>job.measure()</code> call. The report ID identifies a message. The acquisition ID identifies the measurement the message describes.</p>
+<div class="table"><table><thead><tr><th>report</th><th>acquisition</th><th>source</th><th>value</th><th>unit</th></tr></thead><tbody>{{rows}}</tbody></table></div>
+<p>The first two messages refer to measurement A. EAGER counts it once. If you were adapting this example, you would replace these rows with data from your application and preserve the measurement ID whenever you receive a copy.</p>
+</section>
+<section id="result" class="reading">
+<h2>Use the returned decision</h2>
+<p><code>result = job.review("inspect", current=True)</code> asks EAGER to evaluate one operation. The script sets <code>current=True</code> because it assumes the example readings are fresh. In a real application, your code must verify freshness.</p>
+<p>EAGER returns an <code>Inspection</code> object. Your code can read these fields directly.</p>
+<div class="table"><table><thead><tr><th>Python expression</th><th>Final value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>result.violate</code></td><td><code>('A', 'B')</code></td><td>Both measurements exceed the limit.</td></tr>
+<tr><td><code>result.permission</code></td><td><code>granted</code></td><td>The supervisor may request this inspection.</td></tr>
+<tr><td><code>result.status</code></td><td><code>review</code></td><td>Your program can ask the controller.</td></tr>
+<tr><td><code>result.controller</code></td><td><code>pending</code></td><td>No controller response was supplied.</td></tr></tbody></table></div>
+<p><strong>Try one change.</strong> In the last call to <code>measure()</code>, change 91 to 74 and run the script again. Now A exceeds the limit while B falls below it. EAGER returns <code>hold</code> because the readings disagree. The script no longer prints the invitation to contact the controller.</p>
+<details><summary>Inspect the evidence graph or save the decision</summary><p>Append these lines to the script. The last three lines create files in your current folder and replace any files with the same names.</p>
+{{export}}
+<p>Open <code>review.svg</code> to see which reports describe A. <code>evidence.json</code> holds the reports and procedure without local permissions. <code>private.json</code> also records the requester, permissions and decision. Keep it private. Use <b>Import JSON</b> in the <a href="playground.html">playground</a> to replay the saved review.</p></details>
+<a class="forward" href="agent.html">Next · Call EAGER from an existing application →</a>
+</section>
+<!--SECOND-->
+<h1>Call EAGER from an existing application</h1>
+<p class="lead">If your application already uses an agent, call EAGER after the agent proposes an action and before your program passes that action to a controller. Install EAGER in the Python environment that runs your application. Your agent can stay as it is.</p>
+<p>This example continues the <a href="guide.html">pressure inspection</a>. Two ordinary Python functions stand in for the external systems. <code>propose_action()</code> returns the agent’s proposed action. <code>controller_allows()</code> returns a simulated refusal. Both run locally. No external service is contacted.</p>
+<section class="reading">
+<h2>Run the integration example</h2>
+<p>After <a href="guide.html#install">installing EAGER</a>, open a terminal in the <code>robot-evidence</code> directory and run the following command.</p>
+{{command}}
+<h3>Expected output</h3>
+<pre class="expected">{{output}}</pre>
+<p>The agent proposes inspection. EAGER checks the observations and local permission, then returns <code>review</code>. Your application passes the operation to the simulated controller, which refuses it. EAGER records that response as <code>veto</code>. No equipment moves.</p>
+<h2>Place the review call in your code</h2>
+<p>The function below belongs to your application. It receives the scenario that contains the reports, the action string from the agent and a Boolean indicating whether your application considers the observations current.</p>
+{{function}}
+<p>The first call to <code>job.review()</code> checks the request. If the status is <code>hold</code>, the function returns immediately without asking the controller. If it is <code>review</code>, your application calls the controller. The second call to <code>job.review()</code> records the controller’s response for the same request.</p>
+<details><summary>View the complete runnable program</summary>{{code}}</details>
+<p><a href="eager-kr/examples/agent_review.py" download>Download agent_review.py</a></p>
+<h2>Connect your own components</h2>
+<p>Replace <code>propose_action()</code> with your agent’s action selection. Map its output to one configured operation string, such as <code>"inspect"</code>. Pass readings from your own source to <code>job.measure()</code>. Your application must authenticate the source and decide which permissions the requester has. Never let the proposed action create its own permission.</p>
+<p>Replace <code>controller_allows()</code> with your controller’s check. Pass <code>True</code> for approval or <code>False</code> for refusal. With no response, leave the request pending. If the evidence, permission or request changes while you wait, obtain a fresh decision. Execution remains the application’s responsibility.</p>
+<p><strong>Try withholding permission.</strong> Remove <code>job.grant("inspect")</code> and rerun the file. EAGER returns <code>hold</code> and the line beginning <code>Controller received</code> disappears. This tells you that your code stopped the request before it reached the controller.</p>
+<a class="forward" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Read the Python API reference →</a>
+</section>
+<!--END-->
+</main>
+<footer><a href="./">EAGER research</a><a href="playground.html">Interactive playground</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Additional examples</a></footer>
 <script>
-document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
-  const {copy,file,svg}=b.dataset;
-  const el=document.getElementById(copy||file||svg);
-  if(copy){
-    try{await navigator.clipboard.writeText(el.textContent);b.textContent="Copied"}
-    catch{b.textContent="Select the text below to copy"}
-    return;
-  }
-  const a=document.createElement("a");
-  const data=svg?new XMLSerializer().serializeToString(el.querySelector("svg")):el.textContent;
-  a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));
-  a.download="lesson-"+(file||svg).slice(1)+(svg?".svg":".py");a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-});
-</script></body></html>
+for(const b of document.querySelectorAll("[data-copy]")){
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent="Copied"}catch{b.textContent="Select the code below to copy"}};
+}
+</script>
+</body></html>

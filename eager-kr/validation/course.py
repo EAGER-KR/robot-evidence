@@ -279,7 +279,7 @@ def run(code, namespace):
 
 
 def build():
-    nav, sections, cells = [], [], []
+    cells = []
     concepts = [
         "The gauge sends the reading. The receiver compares that value with the limit. The word violate describes the condition being tested. It does not mean the supervisor did anything wrong.",
         "The supervisor supplies the request. The person configuring the receiver decides which requests the supervisor is allowed to make. The grant records that permission. Each measurement still needs a separate identity.",
@@ -306,37 +306,91 @@ def build():
             try:
                 os.chdir(tmp)
                 output = run(code, ns)
-                if i == 7:
-                    picture = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 142" role="img"><title>Two reports agree only on alignment</title><path d="M180 36L480 36M180 106L480 36M180 36L480 106M180 106L480 106" stroke="#145744" fill="none"/>'
-                    for x,y,t in [(10,12,"A · Realign only"),(10,82,"B · Realign and brace"),(480,12,"Alignment 1 · Review"),(480,82,"Joint disagreement · Hold")]:
-                        picture += f'<rect x="{x}" y="{y}" width="{180 if x==10 else 250}" height="48" rx="7" fill="#e5f3ef"/><text font-family="sans-serif" x="{x+12}" y="{y+30}">{t}</text>'
-                    picture += '<rect x="210" y="47" width="238" height="49" fill="white"/><text x="229" y="66" font-size="15">The receiver compares</text><text x="229" y="86" font-size="15">both recommendations.</text></svg>' 
-                else:
-                    picture = ns["result"].svg()
                 expected = run(answer, ns)
             finally:
                 os.chdir(original)
-        nav.append(f'<a href="#lesson-{i}">{i:02} · {title}</a>')
         cell("markdown", f"## {i}. {title}\n{intro}\n\n{concepts[i-1]}")
         cell("code", code, output)
         if i != 7:
             cell("code", "from IPython.display import display\ndisplay(result)\n")
         cell("markdown", outcome+"\n\n**Exercise** "+question)
         cell("code", answer, expected)
-        sections.append(f'''<article class="card" id="lesson-{i}"><small>Lesson {i:02} / 10</small>
-<h2>{title}</h2><p>{escape(intro)}</p><p>{escape(concepts[i-1])}</p><h3>What the program does</h3>
-<div class="actions"><button data-copy="c{i}">Copy Python</button><button data-file="c{i}">Download script</button><button data-svg="v{i}">Save diagram</button></div>
-<pre id="c{i}" tabindex="0">{escape(code)}</pre><h3>What you should see when the script runs</h3>
-<pre tabindex="0">{escape(output)}</pre><div class="scroll" tabindex="0" id="v{i}">{picture}</div>
-<h3>Why the result follows</h3><p>{escape(outcome)}</p><div class="hint"><b>Exercise</b> · {escape(question)}</div>
-<details><summary>Check your solution</summary><p>Append this to the script.</p><pre tabindex="0">{escape(answer)}</pre><pre tabindex="0">{escape(expected)}</pre></details></article>''')
     book = dict(cells=cells, nbformat=4, nbformat_minor=4,
                 metadata=dict(kernelspec=dict(display_name="Python 3",language="python",name="python3")))
     (ROOT/"eager-kr/docs/course.ipynb").write_text(json.dumps(book,indent=1)+"\n", encoding="utf8", newline="\n")
     (ROOT/"eager-kr/examples/inspect_line.py").write_text(lessons[1][2],encoding="utf8",newline="\n")
-    html = (ROOT/"eager-kr/validation/course.template").read_text(encoding="utf8")
-    html = html.replace("{{nav}}","\n".join(nav)).replace("{{lessons}}","\n".join(sections))
-    (ROOT/"learn.html").write_text(html, encoding="utf8", newline="\n")
+    build_intro()
+
+
+def build_intro():
+    """Use actual return values and stdout from the two published programs."""
+    import re
+    package = ROOT / "eager-kr"
+    source = (package/"examples/first_review.py").read_text(encoding="utf8")
+    agent = (package/"examples/agent_review.py").read_text(encoding="utf8")
+    parts = re.split(r"^# [1-5]\. .*?\n", source, flags=re.M)
+    assert len(parts) == 6
+    namespace, frames = {}, []
+    for i, part in enumerate(parts[1:]):
+        code = ((parts[0] if i == 0 else "") + part).strip()
+        output = run(code, namespace)
+        frame = dict(code=code, output=output.rstrip())
+        if i == 1:
+            grant = namespace["permission"]
+            frame.update(proposer=grant.proposer, grant=grant.operation,
+                         minimum=namespace["job"].minimum)
+        if i >= 2:
+            result = namespace["result"]
+            frame.update(rows=result.graph.to_dict()["rows"], ids=result.violate,
+                         status=result.status, minimum=namespace["job"].minimum)
+        frames.append(frame)
+    assert [f["status"] for f in frames[2:]] == ["hold", "hold", "review"]
+    assert [f["ids"] for f in frames[2:]] == [("A",), ("A",), ("A","B")]
+    assert result.controller == "pending"
+    full = run(source, {})
+    assert full == "".join(f["output"]+"\n" for f in frames)
+    assert "Ready to ask" not in run(source.replace("value=91", "value=74"), {})
+    agent_output = run(agent, {})
+    assert agent_output.endswith("Final status: veto\n")
+    blocked = run(agent.replace('job.grant("inspect")',''), {})
+    assert blocked.endswith("Final status: hold\n") and "Controller received" not in blocked
+
+    def snippet(label, content):
+        return ('<div class="file"><span>'+escape(label)+'</span>'
+                '<button data-copy>Copy</button></div><pre tabindex="0">'+escape(content.strip())+'</pre>')
+
+    rows = "".join("<tr>"+"".join(f"<td>{escape(str(r[k]))}</td>"
+                   for k in ("report","acquisition","source","value","unit"))+"</tr>"
+                   for r in frames[-1]["rows"])
+    page = (package/"validation/course.template").read_text(encoding="utf8")
+    prefix, body = page.split("<!--FIRST-->")
+    intro, body = body.split("<!--SECOND-->")
+    integration, suffix = body.split("<!--END-->")
+    common = dict(install=snippet("Terminal", """git clone https://github.com/EAGER-KR/robot-evidence.git
+cd robot-evidence
+python -m pip install ./eager-kr
+python eager-kr/examples/first_review.py"""),
+        export=snippet("Optional · add at the end of first_review.py", """print(result.explain())
+result.render("review.svg")
+result.graph.export("evidence.json")
+result.save("private.json")"""), rows=rows,
+        frames=json.dumps(frames).replace("<", r"\u003c"),
+        command=snippet("Terminal","python eager-kr/examples/agent_review.py"),
+        function=snippet("From agent_review.py", agent[agent.index("def process_request"):agent.index("procedure =")]))
+    for filename, body, title, code, stdout in [
+        ("guide.html",intro,"Getting started",source,full),
+        ("agent.html",integration,"Agent integration",agent,agent_output)]:
+        active = 'aria-current="page"'
+        data = dict(common, title=title, first=active if body==intro else "",
+                    second=active if body==integration else "",
+                    code=snippet("first_review.py" if body==intro else "agent_review.py",code),
+                    output=escape(stdout.rstrip()))
+        rendered = prefix+body+suffix
+        for key,value in data.items():
+            rendered = rendered.replace("{{"+key+"}}",value)
+        assert "{{" not in rendered
+        (ROOT/filename).write_text(rendered,encoding="utf8",newline="\n")
+
 
 
 if __name__ == "__main__":
