@@ -4,24 +4,28 @@
 
 [Interactive companion](https://eager-kr.github.io/robot-evidence/) · [Framework](https://eager-kr.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://eager-kr.github.io/robot-evidence/#exchange) · [Joint state explorer](https://eager-kr.github.io/robot-evidence/#joint) · [Experiments](https://eager-kr.github.io/robot-evidence/#study1) · [Unitree H2](https://eager-kr.github.io/robot-evidence/#pilot)
 
-## Try EAGER
+## Start here
 
-EAGER checks whether the reports delivered to a receiver justify an operation under its procedure and local grants. The controller retains a separate veto. The preliminary Python implementation issues no motor commands.
+EAGER checks whether a proposed operation has enough corroborating observations and local approval to go to a controller. Try a pressure inspection in which a repeated report counts only once.
 
 ```bash
 git clone https://github.com/EAGER-KR/robot-evidence.git
 cd robot-evidence/eager-kr
 python -m pip install .
-python examples/review.py
-python examples/hidden_loss.py
-python -m unittest discover -s tests -v
+python examples/start.py
 ```
 
-Use Python 3.10 or newer. The core has no runtime dependencies. For N-Triples, JSON-LD and GraphML, install `python -m pip install '.[exchange]'` and run `python examples/exchange.py`. Install from source as `eager-kr` and import `eager_kr`.
+Expect two holds and then a referral for review. The distinct observation count progresses from 1 to 1 to 2. The core requires Python 3.10+ and no third-party runtime packages.
 
-[Quickstart](eager-kr/README.md) · [API](eager-kr/docs/API.md) · [Exchange profiles](eager-kr/docs/EXCHANGE.md) · [Validation record](eager-kr/docs/VALIDATION.md)
+| I want to | Start here |
+|---|---|
+| Learn the API or adapt it to a new application | [First review](eager-kr/README.md#first-review) · [Interactive guide](https://eager-kr.github.io/robot-evidence/guide.html) |
+| Diagnose a hold or configure a new procedure | [Troubleshooting](eager-kr/README.md#troubleshooting) · [Advanced API](eager-kr/docs/API.md) |
+| Exchange records across agents | [Graph exchange](eager-kr/docs/EXCHANGE.md) |
+| Reproduce the studies | [Replication map](#reproduction-map) · [Validation scope](eager-kr/docs/VALIDATION.md) |
+| Identify the evaluated code, current version and reuse terms | [Release record](RELEASES.md) · [Citation](CITATION.cff) |
 
-The manuscript uses [version 0.1.0](https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). Version 0.1.1 adds a local snapshot of the checks for each request and a synthetic exchange verifier. See the [reproduction map](#reproduction-map) and [citation metadata](CITATION.cff).
+Return to the repository root before following the research instructions below.
 
 ## Research problem
 
@@ -37,7 +41,7 @@ The distinction matters twice. Two executions can look identical to a receiver e
 2. **Validate before counting.** The receiver checks authenticated report fields, scope, issuer and model permission. It then forms sets of acquisition IDs supporting or violating the assumption. A repeated delivery adds no ID. An uncertain reading adds neither sign. Definite evidence on both sides blocks both branches.
 3. **Separate review and clearance.** A branch must satisfy corroboration, the procedure relation and local authority. The controller retains a separate veto. A correct review decision does not establish physical safety.
 
-[Definitions, assumptions and proof sketches](ANALYSIS.md) cover decision equivalence, finite-population errors, overlapping additions and retractions.
+[Definitions, assumptions and derivations](ANALYSIS.md) cover decision equivalence, finite-population errors, overlapping additions and retractions.
 
 ## What the results establish
 
@@ -75,7 +79,7 @@ node verify.cjs
 | Table 2 · reader 3 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
 | Table 3 · reader 4, 13 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
 | Table 4 · reader 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
-| Theorem 1 · Combined queries | [Proof outline](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
+| Combined queries | [State-count derivation](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
 | Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://eager-kr.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. [Download the 576 aggregate rows](study4.csv) shared across routes. Original timing and archived H2 replay remain separate. |
 | Reader Appendix G | [Python implementation](eager-kr/), [tested examples](eager-kr/examples/) and [validation scope](eager-kr/docs/VALIDATION.md). |
 | Tables 5–6 · reader 7–8 · H2 | [Intervention explorer](https://eager-kr.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
@@ -92,7 +96,7 @@ python validation/theory.py
 python validation/study4.py --csv study4.csv
 ```
 
-With Python dependencies installed and Node on the search path, `bash validation/check.sh` runs the full public suite from `eager-kr/`. The verifier exits with an error on mismatch. Study 1 and 2 include numerical regression checks. The general formulas for Study 3 are evaluated separately from exhaustive enumeration. Finite tests supplement the proofs. The public repository does not include the private simulation code or row-level archive.
+With Python dependencies installed and Node on the search path, `bash validation/check.sh` runs the full public suite from `eager-kr/`. The verifier exits with an error on mismatch. Study 1 and 2 include numerical regression checks. The general formulas for Study 3 are evaluated separately from exhaustive enumeration. Finite checks cover the enumerated domains. The public repository does not include the private simulation code or row-level archive.
 
 ## Scope and failure boundaries
 
@@ -113,6 +117,10 @@ Six rules × six report conditions × 180 matched states yield 6,480 offline sel
 
 The fixed-base model uses three shoulder joints and wrist tools. The selector receives advance load notice. Reports share a simulated estimate. No hardware validation, latency measurement or independent sensing is implied. The public repository contains aggregate results and the interactive viewer. It excludes private simulation files.
 
+### Operation substitution
+
+The always-both comparator replaces the evidence-selected operation before checking the replacement against local permissions and the controller. For current evidence the selected operation differs from the combination in 30 + 60 + 30 = 120 states. The same count applies after a successful refresh of stale or duplicated reports. These substitutions explain why zero premature selections cannot establish that the executed command matched the evidence. The archived premature metric is unchanged.
+
 ### Refresh sensitivity
 
 Conditional on the same stationary state and correct replacements, d timely pairs give d completions and 180 − d holds. Waiting beats the stale baseline at 31 timely pairs. In the duplicate condition it can only tie the 180 completions from counting copies. Every premature selection is avoided by waiting or holding. This is an analytical comparison with no new trials.
@@ -121,7 +129,7 @@ Conditional on the same stationary state and correct replacements, d timely pair
 
 Count assignments before projecting reports. Both values of a copy flag on an empty slot yield the same message but remain distinct assignments.
 
-**Study 1.** Each of six mismatches is hidden in 32 of 64 visibility patterns. With all three review checks passing, two controller settings and two branches give 6 × 32 × 2 × 2 = 768 false reviews under default filling. Requiring every field retains one pattern per branch and controller setting, missing 256 − 4 = 252 eligible reviews.
+**Study 1.** This task requires an exact match to a specific trusted record, including the designated acquisition. Each of six mismatches is hidden in 32 of 64 visibility patterns. With all three review checks passing, two controller settings and two branches give 6 × 32 × 2 × 2 = 768 false reviews under default filling. Requiring every field retains one pattern per branch and controller setting, missing 256 − 4 = 252 eligible reviews.
 
 **Study 2.** When both identifiers are hidden, the direct rule falsely admits one qualifying violation copied once. Each remaining slot permits five states and two copy settings after excluding admissible support and violation. There are three choices of violation slot, giving 3 × 10² = 300 false admissions. Two uncopied violations leave one slot with ten settings, giving 3 × 10 = 30 eligible assignments indistinguishable from ineligible ones. Ignoring contrary support admits two violations and one support in 3 × 8 = 24 assignments.
 

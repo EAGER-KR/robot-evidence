@@ -496,19 +496,20 @@ header small span{display:block;color:#526675;margin-top:2px}
 <link rel="stylesheet" href="companion.css?v=joint1">
 <link rel="stylesheet" href="eager.css?v=011">
 <script defer src="study4-data.js?v=011"></script>
-<script defer src="eager.js?v=011"></script>
+<script defer src="eager.js?v=020"></script>
 <script src="joint.js?v=joint1"></script>
 <script src="pilot.js?v=joint1"></script>
 <nav id="siteNav" aria-label="Research companion">
 <a class="labHome" href="#" aria-label="MIND Lab home"><svg viewBox="0 0 36 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" fill="none"><path d="M5 25 9 8 26 5 31 23 18 31 5 25 18 16 26 5M9 8 18 16 31 23M18 16V31"/></g><g fill="currentColor"><circle cx="9" cy="8" r="3.6"/><circle cx="26" cy="5" r="3.6"/><circle cx="31" cy="23" r="3.6"/><circle cx="18" cy="31" r="3.6"/><circle cx="5" cy="25" r="3.6"/><circle cx="18" cy="16" r="4.5"/></g></svg>MIND LAB</a>
 <button id="navToggle" aria-controls="navContents" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>Menu</button>
 <div id="navContents"><div id="navLinks">
-<a href="#control">Framework</a>
-<a href="#views">Graph formats</a>
-<a href="#lab">Evidence lab</a>
+<a href="#control">Overview</a>
+<a href="guide.html">Documentation</a>
+<a href="#lab">Demos</a>
 <a href="#preservation">Analysis</a>
 <div id="navStudies"><button id="studyToggle" aria-controls="studyLinks" aria-expanded="false">Studies <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 6 5 5 5-5"/></svg></button>
 <div id="studyLinks" hidden>
+<a href="#views"><span>↗</span>Graph formats</a>
 <a href="#joint"><span>±</span>Two-branch bound</a>
 <a href="#combined"><span>∑</span>Combined queries</a>
 <a href="#study1"><span>01</span>Context and clearance</a>
@@ -550,7 +551,7 @@ header small span{display:block;color:#526675;margin-top:2px}
 <div class="introCopy"><small>Physical AI &nbsp; / &nbsp; Knowledge representation</small>
 <h1 class="egTitle" aria-label="EAGER: Evidence and Authority Graphs for Execution Review in Physical AI"><em>EAGER</em><u>E</u>vidence and <u>A</u>uthority <u>G</u>raphs for <u>E</u>xecution <u>R</u>eview in Physical AI</h1>
 <p>When a socket shifts during insertion, should the robot continue, realign or hold? EAGER checks what the evidence supports and which operations the receiver can authorize. The controller retains a veto.</p>
-<div class="krButtons"><a class="btn" href="#control">Explore EAGER ↓</a><a class="btn" href="#library">Python library ↓</a></div>
+<div class="krButtons"><a class="btn" href="#control">Explore EAGER ↓</a><a class="btn" href="guide.html">Start with Python ↗</a></div>
 </div>
 <div id="routeBox" data-route="recover">
 <div class="routeTop"><span>Live decision graph</span><button id="routePause" type="button">Pause motion</button></div>
@@ -741,7 +742,7 @@ for(const id of ['kb','kt','km'])at(id).oninput=bound;
 at('kEdge').onclick=()=>{at('km').value=+at('kb').value*(+at('kt').value-1)+1;bound()};bits();bound();
 })();
 </script><section id="combined" class="eg">
-<small>Theorem 1 &nbsp; / &nbsp; Combined queries</small>
+<small>State counts &nbsp; / &nbsp; Combined queries</small>
 <h2>What if the robot needs both answers?</h2>
 <div class="egPair">
 <div><p>A two-bit recommendation tells the robot whether to realign the probe and whether to brace the socket. Two observations can agree on alignment while disagreeing on bracing. A receiver that remembers only the joint conflict loses the alignment answer.</p>
@@ -753,7 +754,7 @@ at('kEdge').onclick=()=>{at('km').value=+at('kb').value*(+at('kt').value-1)+1;bo
 </div>
 <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md#alignment-and-joint-selection">Read the argument ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/validation/theory.py">Inspect the CPU check ↗</a>
 </section>
-<section id="study1"><small>Study 1 &nbsp; / &nbsp; Context and clearance</small><h2>Can a veto recover missing context?</h2>
+<section id="study1"><small>Study 1 &nbsp; / &nbsp; Context and clearance</small><h2>Can a veto recover missing context?</h2><p>This reconstruction task requires an exact match to a designated observation in a trusted record. A different observation fails this check even if it could count toward corroboration in Study 2.</p>
 <p>Filling missing fields with expected values led to 768 false reviews. The controller blocked half, leaving 384 incorrect clearances. The controller bit independently allows half of all cases by construction. Compare how five receivers handle the same 14,336 synthetic requests, of which 256 qualify for review.</p>
 <div class="tabs" id="receivers"></div><div class="flowgrid" id="reviewStats" aria-live="polite"></div><p class="explain" id="reviewExplain"></p>
 <details><summary>How the population was constructed</summary><p>For each of two branches, we use one matching record and six single-field mismatches. Each record has 64 patterns of visible fields. We vary proposer authority, tool approval, current readings and controller permission independently across 16 settings. One valid observation suffices. Review uses the first three checks. The fourth acts only after review. Clearances are simulated.</p><a href="control.js" download>Download control.js</a> · Run <code>node control.js</code></details></section><section id="results"><small>Study 2 &nbsp; / &nbsp; Information loss and rule choice</small><h2>Which errors can a better rule prevent?</h2><p>A report ID identifies an assertion. An acquisition ID identifies the observation behind it. A repeated report keeps its ID, whereas a new assertion about the same observation receives a fresh one. Compare the results of 21,952 synthetic assignments per condition under a direct rule and the best rule that permits no false admissions.</p><div class="fieldLine"><label for="field">Representation</label><select id="field"></select></div><div class="metricPair" aria-live="polite"><div class="metric"><div class="row">False admissions · direct rule<b id="fp"></b></div><div class="track"><div id="bad"></div></div><p>Out of 21,824 ineligible inputs. The bar ends at the largest observed error count (1,152).</p><p id="why"></p></div><div class="metric"><div class="row">Eligible requests retained<b id="tp"></b></div><div class="track"><div id="good"></div></div><div class="tiles" aria-hidden="true" id="dots"></div><div class="tileKey"><span>Retained</span><span>Held</span></div><p>Out of 128 eligible inputs under a zero false admission constraint.</p></div></div>
@@ -818,6 +819,10 @@ el('threshold').onchange=sweep;el('copies').onchange=el('copyK').onchange=copySw
 <div aria-live="polite" aria-atomic="true"><div class="egPair" id="egRecords"></div><p id="egWhy"></p></div>
 </div>
 <p>Keeping only the last report changed the state on <strong>19,864</strong> of 123,008 deliveries. Current decisions changed on 19,276. For each of the remaining <strong>588</strong>, a common addition exposed the loss. These counts describe the enumerated records under stable validation.</p>
+<details><summary>Why 588 deliveries reduce to 48 distinct pairs</summary>
+<p>Within each record we removed repeated identical acquisition and recommendation pairs while retaining the acquisition names. The resulting 48 pairs each contrast a full record containing a disagreement with a shortened record containing one acquisition. A second acquisition agreeing with the retained recommendation separates the two decisions in every case.</p>
+<div style="display:grid;grid-template-columns:1fr auto;gap:10px 15px;align-items:center;margin:18px 0"><div>Disputed ID<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:100%"></div></div></div><b>288</b><div>Omit first<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:50%"></div></div></div><b>144</b><div>Opposing report<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:16.666666666666668%"></div></div></div><b>48</b><div>Intact<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:12.5%"></div></div></div><b>36</b><div>Reversed<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:12.5%"></div></div></div><b>36</b><div>Duplicated<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:12.5%"></div></div></div><b>36</b><div>Omit sender<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:0%"></div></div></div><b>0</b><div>Stale<div style="height:6px;background:#dcece8;border-radius:4px"><div style="background:#14796e;height:100%;border-radius:4px;width:0%"></div></div></div><b>0</b></div>
+<p>Bar lengths are relative to the largest count. These counts describe the enumerated inputs. They do not estimate failure rates in deployment.</p></details>
 <div class="egPair">
 <div><h3>Compare exchange rules</h3>
 <label for="egRule">Receiver or translation rule</label><select id="egRule"></select>
@@ -863,7 +868,7 @@ el('threshold').onchange=sweep;el('copies').onchange=el('copyK').onchange=copySw
 <details><summary>What the 6,480 policy decisions measure</summary><p>Six rules × six conditions × 180 states. Each decision selects a stored trajectory or holds. These are offline replays. Two current acquisition IDs carry the same estimate and load notice. Stale records reverse load and offset presence. If a stale flag selects realignment, the command still uses the current estimate. A third record reverses both flags in the conflict condition. The two IDs do not establish independent sensing. The selector requests alignment above 2 mm absolute estimated offset and bracing on advance load notice. A refresh supplies a valid pair before motion. Every rule enforces revocation and veto. A hold means no insertion was attempted.</p></details><h3 id="matrix">4. Compare all 36 rule and condition pairs</h3>
 <p>Choose a cell to inspect it against the evidence rule. Each number counts completed insertions across 180 starting states. <b>†</b> marks a rule that made all 180 selections prematurely. In the stale condition, only 30 of those 180 selections completed the insertion. A hold means no motion was selected.</p>
 <div class="krTable" role="region" tabindex="0" aria-label="Complete policy replay matrix"><table><thead><tr><th>Rule</th><th>Current</th><th>Stale</th><th>Copy</th><th>Conflict</th><th>Revoked</th><th>Veto</th></tr></thead><tbody id="hMatrix"></tbody></table></div>
-<p class="krNote">↻ indicates a fresh pair in every state. Hold indicates 180 withheld decisions. Gray cells contain no attempted insertions. The six rules share the same veto and approval checks.</p>
+<p class="krNote">↻ indicates a fresh pair in every state. Hold indicates 180 withheld decisions. Gray cells contain no attempted insertions. All six rules check approval and veto. Always using both changes the evidence-selected motion in 120 of 180 current states and in 120 states in each refreshed stale and copy condition. These substitutions occur before permission checks and are distinct from premature selection.</p>
 <div id="hInspect" class="krPaper" aria-live="polite"></div>
 <h3 id="refresh">5. What if fresh evidence arrives too late?</h3>
 <div class="krCols"><div class="krPaper"><small>Appendix E.5 · Analytical sensitivity</small>
@@ -933,27 +938,26 @@ for(const [id,num] of [['Tie',30],['Cross',31],['Every',180]])q(id).onclick=()=>
 timing();
 function replay(updateSelection=true){
 const c=q('Case').value;if(updateSelection)inspect(q('Rule').value,c);
-q('Compare').innerHTML=['full',q('Rule').value].map(k=>{let v=rules[k][c];return '<div class="compare"><small>'+(k==='full'?'Evidence rule':q('Rule').selectedOptions[0].textContent)+'</small><br><strong>'+v.success+' / 180 completed</strong><div class="barH"><div style="width:'+100*v.success/180+'%"></div></div>'+outcomes(v).selected+' selected · '+outcomes(v).failed+' failed · '+v.premature+' premature · '+v.refresh+' refreshed · '+v.held+' held<br>'+v.align+' realignments · '+v.brace+' braces</div>'}).join('');
-q('Why').textContent=({duplicate:'The count-reports rule selects a successful trajectory in all 180 cases before the evidence threshold is met.',replay:'The earlier attempt reverses both disturbance flags. Ignoring the attempt succeeds in only 30 states. A fresh pair restores the current flags.',clean:'All six rules complete every insertion on current evidence. Selecting interventions from current reports saves 60 realignments and 90 braces compared with always using both.',contradiction:'A third record disputes the pair. Majority voting proceeds despite the contradiction. The evidence rule holds.',veto:'All rules honor the controller veto by design.',approval_revoked:'All rules enforce the loss of tool approval before motion.'})[c];
+q('Compare').innerHTML=['full',q('Rule').value].map(k=>{let v=rules[k][c];return '<div class="compare"><small>'+(k==='full'?'Evidence rule':q('Rule').selectedOptions[0].textContent)+'</small><br><strong>'+v.success+' / 180 completed</strong><div class="barH"><div style="width:'+100*v.success/180+'%"></div></div>'+outcomes(v).selected+' selected · '+outcomes(v).failed+' failed · '+v.premature+' premature · '+v.refresh+' refreshed · '+v.held+' held<br>'+v.align+' realignments · '+v.brace+' braces'+(k==='always_both'?' · '+(v.held?0:120)+' substitutions':'')+'</div>'}).join('');
+q('Why').textContent=q('Rule').value==='always_both' && ['clean','duplicate','replay'].includes(c) ? '120 substitutions · Only 60 of 180 states called for both interventions. The comparator replaces 30 unassisted, 60 realignment-only and 30 bracing-only choices before checking the replacement’s permissions and controller clearance. The evidence threshold was reached, but the replacement differed from the supported motion.' : ({duplicate:'The count-reports rule selects a successful trajectory in all 180 cases before the evidence threshold is met.',replay:'The earlier attempt reverses both disturbance flags. Ignoring the attempt succeeds in only 30 states. A fresh pair restores the current flags.',clean:'All six rules complete every insertion on current evidence. Selecting interventions from current reports saves 60 realignments and 90 braces compared with always using both.',contradiction:'A third record disputes the pair. Majority voting proceeds despite the contradiction. The evidence rule holds.',veto:'All rules honor the controller veto by design.',approval_revoked:'All rules enforce the loss of tool approval before motion.'})[c];
 }
 q('Case').onchange=()=>{q('Rule').value=({duplicate:'count_reports',replay:'ignore_attempt',clean:'always_both',contradiction:'majority'})[q('Case').value]||'always_both';replay()};q('Rule').onchange=()=>replay();update();replay()
 })();
 </script><section id="library" class="eg">
-<small>Python library &nbsp; / &nbsp; Research prototype 0.1.1</small>
-<h2>Run EAGER on your own evidence</h2>
-<div class="egPair"><div><p>Install <code>eager-kr</code> from the repository with Python 3.10 or newer. The core uses only the standard library. The receiver records which acquisitions count, why reports were excluded and whether local authority permits review. The controller supplies a separate decision.</p>
-<p class="egNote">The paper evaluated <a href="https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4.</p><div class="krButtons"><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/API.md">API guide ↗</a></div>
+<small>Python library &nbsp; / &nbsp; Research prototype 0.2.0</small>
+<h2>Review your first operation</h2>
+<div class="egPair"><div><p><a class="btn" href="guide.html">Open the Python guide ↗</a></p><p>Use Python 3.10 or newer. In this example one pressure measurement arrives twice. A second observation makes an inspection eligible for review. The core uses only the standard library. The receiver records which acquisitions count, why reports were excluded and whether local authority permits review. The controller supplies a separate decision.</p>
+<p class="egNote">The paper evaluated <a href="https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4. Version 0.2.0 adds a single-source interface and two worked applications.</p><div class="krButtons"><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/API.md">API guide ↗</a></div>
 <p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Exchange profiles ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Validation record ↗</a></p></div>
-<div class="egDemo"><div class="row"><strong>Reproduce the two holds</strong><button type="button" id="egCopy" aria-live="polite">Copy</button></div>
+<div class="egDemo"><div class="row"><strong>Try a pressure inspection</strong><button type="button" id="egCopy" aria-live="polite">Copy</button></div>
 <pre id="egCmd"><code>git clone https://github.com/EAGER-KR/robot-evidence.git
 cd robot-evidence/eager-kr
 python -m pip install .
-python examples/hidden_loss.py
-python -m unittest discover -s tests -v</code></pre>
-<p>For graph conversion, install <code>python -m pip install '.[exchange]'</code> and run <code>python examples/exchange.py</code>.</p></div></div></section>
+python examples/start.py</code></pre>
+<p>Expect two holds followed by review. The distinct observation counts are 1, 1 and 2. For graph conversion, install <code>python -m pip install '.[exchange]'</code> and run <code>python examples/exchange.py</code>.</p></div></div></section>
 <section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
 <p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover Studies 1–3, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
-<p><a href="https://github.com/EAGER-KR/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md">Formal definitions and proofs ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>
+<p><a href="https://github.com/EAGER-KR/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md">Definitions and derivations ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>
 <p class="krNote">The Python checks above cover the combined bound and synthetic exchange examples. <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md#synthetic-graph-exchange">Reproduce the synthetic exchange results</a> with <code>python validation/study4.py</code> after installing the exchange extra. The original timing and per-trajectory H2 replay use private archives. The H2 comparisons use a fixed-base model and shared estimates. The public checks do not rerun MuJoCo, validate sensor independence, or establish hardware safety.</p><h3>Paper and software citation</h3><p>Kaushik Roy and Ashraf Abdul-Muumin. <em>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI.</em> Research manuscript, The University of Alabama.</p><p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/CITATION.cff">Software citation ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/validation/study4.py">Study 4 verifier ↗</a></p></section><footer><div>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI<br>Kaushik Roy and Ashraf Abdul-Muumin · Supported by MIND Lab, The University of Alabama</div><a href="#">Back to top ↑</a></footer></main>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
