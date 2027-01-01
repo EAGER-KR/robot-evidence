@@ -1,6 +1,6 @@
 """EAGER • Evidence and Authority Graphs for Execution Review."""
 
-from .audit import Decision
+from .audit import Decision, ReviewContext
 from .authority import Authority
 from .graph import Binding, EvidenceGraph, Report, Scope
 from .merge import Combined, Summary, summarize
@@ -14,9 +14,10 @@ __all__ = [
     "EvidenceGraph",
     "Receiver",
     "Report",
+    "ReviewContext",
     "ReviewPolicy",
     "Scope",
     "Summary",
     "summarize",
 ]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

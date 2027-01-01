@@ -39,6 +39,37 @@ class ReviewTests(unittest.TestCase):
     def ask(self, **kwargs):
         return self.rec.review(**(self.request | kwargs))
 
+    def test_context_survives_revocation(self):
+        self.add(self.a, self.z)
+        old = self.ask(controller=True)
+        self.auth.revoke(self.b)
+        self.auth.proposers.clear()
+        new = self.ask(controller=True)
+        self.assertTrue(old.cleared)
+        self.assertFalse(new.admitted)
+        self.assertEqual(old.context.binding, self.b)
+        self.assertTrue(old.context.grant_present)
+        self.assertFalse(new.context.grant_present)
+        self.assertTrue(old.context.proposer_allowed)
+        self.assertFalse(new.context.proposer_allowed)
+        self.assertEqual(old.context.scope, self.s)
+        self.assertEqual(old.context.proposer, "p")
+        self.assertEqual(old.context.min_acquisitions, 2)
+        self.assertEqual(old.context.issuer_models, frozenset({("i", "m")}))
+        self.assertTrue(old.context.current and old.context.controller)
+        self.assertTrue(old.context.prescribed and old.context.tool_matches)
+
+    def test_unresolved_context_and_veto(self):
+        self.assertIsNone(self.ask().context.grant_present)
+        self.add(self.a, self.z)
+        veto = self.ask(controller=False)
+        self.assertFalse(veto.context.controller)
+        self.assertTrue(veto.context.grant_present)
+        self.assertIsNone(self.ask().context.controller)
+        self.assertFalse(self.ask(current=False).context.current)
+        self.add(self.a._replace(h="opposing", sign="support"))
+        self.assertIsNone(self.ask().context.binding)
+
     def test_redelivery_and_reassertion(self):
         self.add(self.a, self.a, self.a._replace(h="new"))
         self.assertFalse(self.ask().admitted)

@@ -21,6 +21,8 @@ Use Python 3.10 or newer. The core has no runtime dependencies. For N-Triples, J
 
 [Quickstart](eager-kr/README.md) · [API](eager-kr/docs/API.md) · [Exchange profiles](eager-kr/docs/EXCHANGE.md) · [Validation record](eager-kr/docs/VALIDATION.md)
 
+The manuscript uses [version 0.1.0](https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). Version 0.1.1 adds a local snapshot of the checks for each request and a synthetic exchange verifier. See the [reproduction map](#reproduction-map) and [citation metadata](CITATION.cff).
+
 ## Research problem
 
 A robot acts under assumptions about its surroundings. When one fails, the robot must determine whether a recovery applies and whether it may invoke it. A planner, monitor and controller can each hold a different view of the same execution.
@@ -46,7 +48,7 @@ The distinction matters twice. Two executions can look identical to a receiver e
 | Can current agreement conceal information loss? | Keeping only the last report per acquisition changed the state on 19,864 of 123,008 deliveries. In 588, current decisions agreed but a common addition separated them. |
 | How much state preserves both branches? | Four special states and each nonempty single-sign set below its own threshold. With four IDs and both thresholds at two the minimum is 12 states, requiring four bits for an index. |
 | Can a controller repair missing context? | In 14,336 assignments, default substitution gave 768 false reviews. The independently varied controller bit left 384 incorrect clearances. |
-| Which missing fields force errors? | With acquisition IDs removed, a rule allowing zero false admissions can retain 98 of 128 eligible inputs. With attempt, procedure version or issuer permission removed individually, it retains none. |
+| Which missing fields force errors? | With report IDs alone, exact redelivery retains all 128 eligible inputs at zero false admissions. Fresh assertions retain 98, as does hiding both IDs. With attempt, procedure version or issuer permission removed individually, it retains none. |
 | When do counts fail? | At threshold four, summing local counts falsely admitted 395 of 4,096 pairs. Taking the maximum missed 1,070. The exact merge agreed with union on every pair. |
 | Does completion imply admissibility? | On duplicate evidence, counting reports completed 180 insertions while selecting all 180 motions prematurely. The reference obtained corroboration before selecting the same successful responses. |
 
@@ -66,19 +68,29 @@ node verify.cjs
 
 | Paper result | Reproduction and interpretation |
 |---|---|
-| Figure 1 and Table 1 | [Framework](https://kauroy1994.github.io/robot-evidence/#control) and [formats](https://kauroy1994.github.io/robot-evidence/#views). Conceptual mappings, not tests of deployed protocols. |
+| Figure 1 and reader Table 1 | [Framework](https://kauroy1994.github.io/robot-evidence/#control) and [formats](https://kauroy1994.github.io/robot-evidence/#views). Conceptual mappings, not tests of deployed protocols. |
 | Figures 2–4 | Insertion schematic, [graph views](https://kauroy1994.github.io/robot-evidence/#views) and [evidence lab](https://kauroy1994.github.io/robot-evidence/#lab) in index.html. |
 | Figures 5–6 and the single-branch bound | [History comparisons](https://kauroy1994.github.io/robot-evidence/#preservation) and [verify.cjs](verify.cjs) compare future-answer vectors with exact summary states for all thresholds 1–6 on six IDs. |
 | Two-branch bound | [joint.js](joint.js) enumerates both signs, all 16 threshold pairs and all 256 × 256 history–addition pairs per setting. [Run it in the browser](https://kauroy1994.github.io/robot-evidence/#joint). |
-| Table 3 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
-| Table 4 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
-| Tables 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
+| Table 2 · reader 3 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
+| Table 3 · reader 4, 13 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
+| Table 4 · reader 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
 | Theorem 1 · Combined queries | [Proof outline](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
-| Table 2 · Study 4 · Reader Appendix F | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). The full six-route replay uses private archives. |
+| Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. Original timing and archived H2 replay remain separate. |
 | Reader Appendix G | [Python implementation](eager-kr/), [tested examples](eager-kr/examples/) and [validation scope](eager-kr/docs/VALIDATION.md). |
-| Table 7 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
+| Tables 5–6 · reader 7–8 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
 | Reader Appendix D · slot alphabet | [enumeration.js](enumeration.js) defines seven slot states, copy flags and local checks. Empty-slot masks remain distinct assignments. |
 | Reader Appendix E · policy, controller and contact tables | The replay uses six policies on six report conditions. See [scoring and paired inference](ANALYSIS.md#simulation-and-replay). [Matrix](https://kauroy1994.github.io/robot-evidence/#matrix) and [refresh sensitivity](https://kauroy1994.github.io/robot-evidence/#refresh) display the aggregate findings. |
+
+For the public Python checks, run these commands from the repository root in a fresh Python 3.12 environment. The output filename must be unused.
+
+```bash
+cd eager-kr
+python -m pip install '.[validation]'
+python -m unittest discover -s tests -v
+python validation/theory.py
+python validation/study4.py --csv study4.csv
+```
 
 The verifier exits with an error on mismatch. Study 1 and 2 include numerical regression checks. The general formulas for Study 3 are evaluated separately from exhaustive enumeration. Finite tests supplement the proofs. The public repository does not include the private simulation code or row-level archive.
 
@@ -111,6 +123,6 @@ Count assignments before projecting reports. Both values of a copy flag on an em
 
 **Study 1.** Each of six mismatches is hidden in 32 of 64 visibility patterns. With all three review checks passing, two controller settings and two branches give 6 × 32 × 2 × 2 = 768 false reviews under default filling. Requiring every field retains one pattern per branch and controller setting, missing 256 − 4 = 252 eligible reviews.
 
-**Study 2.** Without observation IDs, the direct rule falsely admits one qualifying violation copied once. Each remaining slot permits five states and two copy settings after excluding admissible support and violation. There are three choices of violation slot, giving 3 × 10² = 300 false admissions. Two uncopied violations leave one slot with ten settings, giving 3 × 10 = 30 eligible assignments indistinguishable from ineligible ones. Ignoring contrary support admits two violations and one support in 3 × 8 = 24 assignments.
+**Study 2.** When both identifiers are hidden, the direct rule falsely admits one qualifying violation copied once. Each remaining slot permits five states and two copy settings after excluding admissible support and violation. There are three choices of violation slot, giving 3 × 10² = 300 false admissions. Two uncopied violations leave one slot with ten settings, giving 3 × 10 = 30 eligible assignments indistinguishable from ineligible ones. Ignoring contrary support admits two violations and one support in 3 × 8 = 24 assignments.
 
 **Study 3.** A union of size i gives C(6,i) × 3ⁱ ordered pairs because every included observation can belong to the first robot, the second or both. Summing for i below four gives 694 ineligible pairs. Each robot has 42 subsets below threshold, so taking the maximum misses 42² − 694 = 1,070 eligible pairs. Of twelve possible memberships, fewer than four are occupied in 1 + 12 + 66 + 220 = 299 pairs. All have union size below four. Adding counts falsely admits the other 694 − 299 = 395 ineligible pairs.

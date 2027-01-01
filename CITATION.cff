@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this software when using the EAGER reference implementation."
+type: software
+title: "EAGER: Evidence and Authority Graphs for Execution Review in Physical AI"
+authors:
+  - family-names: Roy
+    given-names: Kaushik
+  - family-names: Abdul-Muumin
+    given-names: Ashraf
+version: "0.1.1"
+repository-code: "https://github.com/kauroy1994/robot-evidence"
+url: "https://kauroy1994.github.io/robot-evidence/"

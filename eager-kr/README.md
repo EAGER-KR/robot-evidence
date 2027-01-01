@@ -1,6 +1,6 @@
 # EAGER: Evidence and Authority Graphs for Execution Review in Physical AI
 
-**Evidence and Authority Graphs for Execution Review** · Python 3.10+ · Research prototype 0.1.0
+**Evidence and Authority Graphs for Execution Review** · Python 3.10+ · Research prototype 0.1.1
 
 EAGER lets a receiver check whether the evidence for a proposed operation satisfies a procedure and whether the receiver has authorized it. A second report can refer to the same acquisition as the first. Counting reports would then give the appearance of corroboration. EAGER tracks both identities, preserves disagreements and checks grants locally each time the caller requests review.
 
@@ -41,9 +41,11 @@ assert robot.review(**request).status == "hold"       # one acquisition
 robot.merge(EvidenceGraph([first._replace(h="h3", e="cam:18")]))
 assert robot.review(**request).status == "review"     # two acquisitions
 assert robot.review(**request, controller=False).status == "veto"
+before = robot.review(**request, controller=True)
 grants.revoke(brace)
 result = robot.review(**request, controller=True)
 assert result.status == "hold"
+assert before.context.grant_present and not result.context.grant_present
 print(result.explanation, result.supporting_evidence)
 ```
 
@@ -58,7 +60,7 @@ The controller input records an external check. EAGER never commands a motor. A 
 | How do I translate between agents? | [Wire profiles](docs/EXCHANGE.md#exchange-profiles) | `python examples/exchange.py` |
 | Which results were reproduced? | [Validation record](docs/VALIDATION.md) | `python validation/theory.py` with `.[validation]` for the public checks |
 
-The full replay requires the two pinned experiment archives. The examples and unit tests use synthetic inputs. No inference endpoint, network service, GPU, simulator or robot is required to run the library. Install dependencies before running offline.
+The paper evaluated [0.1.0](https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). The 0.1.1 source adds immutable review context, explicit input checks and a [synthetic Study 4 verifier](validation/study4.py). The scalar and joint implementation uses a common threshold. The H2 graph profile assumes fixed procedure bindings, and the private H2 replay requires archived inputs. The examples and unit tests use synthetic inputs. No inference endpoint, network service, GPU, simulator or robot is required to run the library. Install dependencies before running offline.
 
 ## Scope
 

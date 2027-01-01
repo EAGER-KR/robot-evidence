@@ -37,6 +37,10 @@ The first bit requests realignment and the second requests bracing. Joint choice
 
 ## Interpret the audit record
 
+Starting with 0.1.1, every `Receiver.review` result includes an immutable `decision.context`. It records the scope, proposer, query, policy version, common threshold, permitted issuer/model pairs, applicable binding and the outcomes of the procedure, tool, proposer, grant, freshness and controller checks. The policy version identifies this implementation. The grant snapshot records membership of the requested binding at review time. It excludes unrelated grants, credentials and issuer signatures. A missing binding or grant result means there was no unique label to check. A missing tool result means the scalar tool check did not apply. A missing controller result means no result was supplied. The caller supplies booleans for freshness and the optional controller result, a Scope, and nonempty proposer and operation names.
+
+Keep the decision alongside the raw graph used for that review. A later revocation cannot change the recorded check. Run reviews and grant changes serially. This is a local decision record, with no transactional guarantees, authentication or independent verification of the supplied inputs. Treat the snapshot as local policy data. The historical 0.1.0 result has no context field.
+
 `Decision` is immutable. Inspect `status` before using any label. A label below threshold only describes the available evidence. The `operation` field echoes the request even when it was withheld.
 
 | Status | admitted | cleared | Interpretation |

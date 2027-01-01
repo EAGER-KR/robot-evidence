@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eager-kr"
-version = "0.1.0"
+version = "0.1.1"
 description = "Evidence and Authority Graphs for Execution Review"
 readme = "README.md"
 requires-python = ">=3.10"

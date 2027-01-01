@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .audit import Decision
+from .audit import Decision, ReviewContext
 from .authority import Authority
 from .evidence import validate
 from .graph import Binding, EvidenceGraph, Scope
@@ -59,6 +59,12 @@ class Receiver:
     ):
         if query not in ("scalar", "alignment", "joint"):
             raise ValueError("Unknown query")
+        if not isinstance(scope, Scope) or not all(type(x) is str and x for x in scope):
+            raise ValueError("A complete Scope is required")
+        if not all(type(x) is str and x for x in (proposer, operation)):
+            raise ValueError("Named proposer and operation required")
+        if type(current) is not bool or (controller is not None and type(controller) is not bool):
+            raise ValueError("Use booleans for current and controller, or None for no controller result")
         g = self.graph or EvidenceGraph()
         good, bad = validate(g.reports, scope, self.permit)
         scalar = ("support", "violate")
@@ -74,11 +80,17 @@ class Receiver:
             issues.append("conflicting evidence")
         elif state.answer is None:
             issues.append("insufficient distinct acquisitions")
+        binding = prescribed = tool_matches = granted = None
+        proposer_allowed = proposer in self.authority.proposers
         if label is not None:
             binding = Binding(scope.version, scope.assumption, label, operation)
-            if binding not in self.bindings:
+            prescribed = binding in self.bindings
+            granted = binding in self.authority.approvals
+            if not prescribed:
                 issues.append("unbound operation")
-            if query == "scalar" and g.tools[scalar.index(label)] != operation:
+            if query == "scalar":
+                tool_matches = g.tools[scalar.index(label)] == operation
+            if tool_matches is False:
                 issues.append("tool mismatch")
             if not self.authority.allows(proposer, binding):
                 issues.append("missing local authority")
@@ -97,4 +109,12 @@ class Receiver:
             tuple(r.h for r in good),
             bad,
             tuple(issues),
+            ReviewContext(
+                scope=scope, proposer=proposer, query=query,
+                min_acquisitions=self.policy.min_acquisitions,
+                issuer_models=frozenset((i, m) for i, m in self.permit),
+                binding=binding, prescribed=prescribed, tool_matches=tool_matches,
+                proposer_allowed=proposer_allowed, grant_present=granted,
+                current=current, controller=controller,
+            ),
         )

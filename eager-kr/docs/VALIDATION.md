@@ -1,4 +1,4 @@
-# Validation record · EAGER 0.1.0
+# Validation record · EAGER
 
 [Quickstart](../README.md) · [API](API.md) · [Exchange](EXCHANGE.md)
 
@@ -17,9 +17,15 @@ python validation/theory.py
 
 The examples, tests and exhaustive checks use synthetic inputs. The last command enumerates all common additions for up to three acquisition identifiers, then checks identity, multiplicity and overlap. The scripts require only CPU after installation.
 
-## What the comparison checks
+## Synthetic graph exchange
 
-The first four rows below can be run from this checkout. The remaining rows report checks from the original pilot environment. Those drivers use private archives and are excluded from this distribution along with the per-trajectory data. The [public study scripts](../../README.md#reproduction-map) cover the three original enumerations and the H2 aggregates.
+Run `python validation/study4.py --csv study4.csv` with the exchange extra to generate all 3,456 rows. Supply a new filename for each run. The core-only alternative `python validation/study4.py --logical` checks 576 rows without testing codecs. Both paths use 124 synthetic records per agent. Eight channel conditions generate 123,008 deliveries. Each rule is evaluated for two alignment decisions and a joint choice against an independent centralized implementation. The verifier searches all candidate additions until it finds a witness for each of the 588 hidden differences. It checks all eight aggregate error pairs, the effects of delivery changes relative to intact evidence, and the number of changed decisions.
+
+The public reconstruction exploits the shared vocabulary. It checks exact encode/decode equality for every distinct input, including transformed records, in all three encodings. Thus the output of each source round trip is the same input tested for the target. The logical grid is calculated once and reused for each of the six ordered paths. This reproduces the counts without measuring interprocess latency or treating the six paths as independent observations. The original timing protocol and archived H2 replay remain separate.
+
+## Original 0.1.0 comparison
+
+The paper used [0.1.0](https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). The first four rows below have public checks. Version 0.1.1 adds two context tests. The remaining rows report checks from the original pilot environment. Those drivers use private archives and are excluded from this distribution along with the per-trajectory data. The [public study scripts](../../README.md#reproduction-map) cover the three original enumerations and the H2 aggregates.
 
 | Driver | Reference | Result |
 | --- | --- | --- |
