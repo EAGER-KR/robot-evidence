@@ -53,7 +53,7 @@
   }
   for (const button of el('Steps').children) button.onclick=()=>review(button.dataset.add);
   review('');
-  // Counts are per direction against the same delivered-evidence reference (Table 2).
+  // Counts are per direction against the same delivered-evidence reference (submission Table 1, reader Table 2).
   const rules = [
     ['Complete exchange',0,0,'The receiver validates report IDs across both records before checking scope and counting distinct acquisitions.'],
     ['Rename sender identifiers',564,492,'A new sender namespace can hide duplicate observations and disputed report identifiers.'],
@@ -65,13 +65,26 @@
     ['Validate IDs locally',168,492,'Checking each record in isolation can conceal incompatible uses of the same report ID.']
   ];
   rules.forEach(([name],i)=>el('Rule').add(new Option(name,i)));
+  const keys=['exact','rename','collapse','default_attempt','last_wins','sum','max','local_only'];
+  const timings=[3.69,3.83,2.55,2.58,3.70,3.61];
   function compare() {
-    const [,fp,fn,detail] = rules[+el('Rule').value];
-    el('Desc').textContent=detail;
-    bars('Errors',[['False admissions',fp],['Missed admissions',fn]],24924);
-    el('Total').textContent = fmt(369024-fp-fn)+' decisions agree with centralized review. The reference admitted 24,860 and withheld 344,164.';
+    const index=+el('Rule').value;
+    const filters=['Overlap','Delivery','Query'].map(k=>el(k).value);
+    const totals=keys.map(()=>[0,0,0,0]);
+    for(const [o,c,m,q,n,a,p,f] of EAGER_STUDY4) {
+      if (filters.some((v,i)=>v && v!==[o,c,q][i])) continue;
+      const t=totals[keys.indexOf(m)];
+      t[0]+=n; t[1]+=a; t[2]+=p; t[3]+=f;
+    }
+    const [n,admitted,fp,fn]=totals[index];
+    const route=el('Route');
+    el('Desc').textContent=rules[index][3];
+    el('Population').textContent=route.value+' · '+fmt(n)+' decisions';
+    bars('Errors',[['False admissions',fp],['Missed admissions',fn]],Math.max(1,...totals.flatMap(t=>t.slice(2))));
+    el('Total').textContent=fmt(n-fp-fn)+' decisions agree with centralized review. The reference admitted '+fmt(admitted)+' and withheld '+fmt(n-admitted)+'.';
+    el('Time').textContent='Original median elapsed time for the entire route under complete exchange · '+timings[route.selectedIndex].toFixed(2)+' ms (288 transfers).';
   }
-  el('Rule').onchange=compare;
+  for (const id of ['Rule','Delivery','Overlap','Query','Route']) el(id).onchange=compare;
   compare();
   el('Copy').onclick=async()=>{
     try { await navigator.clipboard.writeText(el('Cmd').textContent); el('Copy').textContent='Copied'; }

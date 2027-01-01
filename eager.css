@@ -49,3 +49,9 @@
 .eg :focus-visible{outline:3px solid #d17f21;outline-offset:3px}
 @media(max-width:780px){.egPair{grid-template-columns:1fr}#egSteps button{font-size:14px;padding:8px 10px}.egRoute table{font-size:13px}.egRoute :is(th,td){padding:8px 3px}}
 @media(max-width:420px){#introKR h1.egTitle{font-size:30px!important}#egRecords>div{padding:13px}#egSteps{display:grid;grid-template-columns:1fr 1fr;width:100%}#egSteps button:first-child{grid-column:1/-1}}
+
+.egFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.eg .egFilters label{display:grid;gap:5px;margin:0;font-size:14px}
+.eg .egFilters select{margin:0;width:100%;min-width:0;font-weight:400}
+#field{max-width:100%;min-width:0}
+@media(max-width:480px){.egFilters{grid-template-columns:1fr}#results .fieldLine{display:grid;grid-template-columns:minmax(0,1fr)}#results table{font-size:13px}#results :is(td,th){overflow-wrap:anywhere}}

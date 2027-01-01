@@ -17,6 +17,8 @@ python validation/theory.py
 
 The examples, tests and exhaustive checks use synthetic inputs. The last command enumerates all common additions for up to three acquisition identifiers, then checks identity, multiplicity and overlap. The scripts require only CPU after installation.
 
+For a single local run of the Python and Node checks, use `bash validation/check.sh` from `eager-kr/` with Node 18+ on the search path. The 0.1.1 check in the original CPU Codespace passed all 20 tests, including revocation and controller context. We compared the four count columns of all 3,456 reconstructed cells against the archive and found no differences. The [per-direction CSV](../../study4.csv) contains the 576 distinct rows reused by the six routes.
+
 ## Synthetic graph exchange
 
 Run `python validation/study4.py --csv study4.csv` with the exchange extra to generate all 3,456 rows. Supply a new filename for each run. The core-only alternative `python validation/study4.py --logical` checks 576 rows without testing codecs. Both paths use 124 synthetic records per agent. Eight channel conditions generate 123,008 deliveries. Each rule is evaluated for two alignment decisions and a joint choice against an independent centralized implementation. The verifier searches all candidate additions until it finds a witness for each of the 588 hidden differences. It checks all eight aggregate error pairs, the effects of delivery changes relative to intact evidence, and the number of changed decisions.

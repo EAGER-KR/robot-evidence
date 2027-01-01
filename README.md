@@ -76,7 +76,7 @@ node verify.cjs
 | Table 3 · reader 4, 13 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
 | Table 4 · reader 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
 | Theorem 1 · Combined queries | [Proof outline](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
-| Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. Original timing and archived H2 replay remain separate. |
+| Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. [Download the 576 aggregate rows](study4.csv) shared across routes. Original timing and archived H2 replay remain separate. |
 | Reader Appendix G | [Python implementation](eager-kr/), [tested examples](eager-kr/examples/) and [validation scope](eager-kr/docs/VALIDATION.md). |
 | Tables 5–6 · reader 7–8 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
 | Reader Appendix D · slot alphabet | [enumeration.js](enumeration.js) defines seven slot states, copy flags and local checks. Empty-slot masks remain distinct assignments. |
@@ -92,7 +92,7 @@ python validation/theory.py
 python validation/study4.py --csv study4.csv
 ```
 
-The verifier exits with an error on mismatch. Study 1 and 2 include numerical regression checks. The general formulas for Study 3 are evaluated separately from exhaustive enumeration. Finite tests supplement the proofs. The public repository does not include the private simulation code or row-level archive.
+With Python dependencies installed and Node on the search path, `bash validation/check.sh` runs the full public suite from `eager-kr/`. The verifier exits with an error on mismatch. Study 1 and 2 include numerical regression checks. The general formulas for Study 3 are evaluated separately from exhaustive enumeration. Finite tests supplement the proofs. The public repository does not include the private simulation code or row-level archive.
 
 ## Scope and failure boundaries
 

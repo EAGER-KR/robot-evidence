@@ -169,6 +169,15 @@ if __name__ == "__main__":
     parser.add_argument("--csv", type=Path, help="Write the counts to a new file")
     args = parser.parse_args()
     routes, grid = evaluate(args.logical)
+    published = Path(__file__).resolve().parents[2] / "study4.csv"
+    if published.is_file():
+        with published.open(encoding="utf8", newline="") as stream:
+            reader = csv.reader(stream)
+            next(reader)
+            rows = list(reader)
+        assert len(rows) == len(grid)
+        assert {tuple(r[:4]): list(map(int, r[4:])) for r in rows} == dict(grid)
+        print("PASS all published per-direction rows")
     if args.csv:
         with args.csv.open("x", newline="", encoding="utf8") as out:
             writer = csv.writer(out)
