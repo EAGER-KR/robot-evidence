@@ -6,7 +6,7 @@ const Walkthrough = (() => {
   const name = id=>id.replaceAll("_"," ");
   const operators = {"<":"less than","<=":"at most",">":"greater than",">=":"at least"};
   const cases = {
-    pressure_ok:["Can the supervisor send the line for inspection?",
+    pressure_ok:["Can the supervisor request an inspection of the production line?",
       "A gauge measures pressure in a production line. The supervisor wants the controller to consider an inspection. The facility requires two different measurements above 80 kilopascals (kPa) before it will consider that request.",
       "the pressure is at most 80 kPa","resume production","inspect the line","The gauge","pressure"],
     seal_intact:["Should the package be released or inspected again?",
@@ -26,7 +26,7 @@ const Walkthrough = (() => {
     const p=local.graph.procedure,r=p.rule, rows=local.graph.rows, latest=rows.at(-1);
     const opt=example ? cases[p.assumption] : null;
     const actor=opt ? "The "+name(local.proposer) : "The requester “"+local.proposer+"”";
-    const condition=opt?.[2]??(r?"the measured value of "+name(r.metric)+" is "+operators[r.operator]+" "+r.limit+" "+r.unit:"the source confirms “"+name(p.assumption)+"”");
+    const condition=opt?.[2]??(r?"the measured value of "+name(r.metric)+" is "+operators[r.operator]+" "+r.limit+" "+r.unit:"the condition “"+name(p.assumption)+"” holds");
     const act=op=>opt ? opt[op===p.operation?3:4] : "perform the operation “"+name(op)+"”";
     const source=row=>!opt?"The source “"+row.source+"”":row.source==="archive"?"The image archive":
       [ "east","west" ].includes(row.source)?"The "+row.source+" station":
@@ -35,12 +35,12 @@ const Walkthrough = (() => {
     const side=local.request.operation===p.operation?"support":"violate";
     const k=local.minimum,n=t[side].length;
     const requirement=side==="support"?"confirm":"contradict";
-    const count=(n,word)=>n+" "+word+(n===1?"":"s");
+    const count=(n,word)=>(["zero","one","two","three","four","five"][n]??n)+" "+word+(n===1?"":"s");
     const isHigh=opt && p.assumption==="pressure_ok";
     const conflicts=t.support.length&&t.violate.length;
     const actual=rows.length;
     function report(row,i) {
-      const same=rows.slice(0,i).find(x=>x.acquisition===row.acquisition);
+      const same=rows.slice(0,i).find((x,j)=>x.acquisition===row.acquisition && x.verdict===row.verdict && t.steps[j]==="counted");
       const value=row.value===null ? "an assessment" : "a reading of "+row.value+" "+row.unit;
       const first=source(row)+" sent report "+row.report+" about observation "+row.acquisition+". ";
       let fact=row.value===null ? (row.verdict==="unknown"?"The sender could not assess the condition. ":
@@ -61,7 +61,16 @@ const Walkthrough = (() => {
       return first+fact+reason[t.steps[i]];
     }
     let why;
-    if(conflicts) why="Some observations confirm that "+condition+", while others contradict it. EAGER holds the request until the disagreement is resolved. Another agreeing report alone cannot settle it.";
+    function group(ids) {
+      return ids.length===1 ? "Observation "+ids[0] :
+        "Observations "+ids.slice(0,-1).join(", ")+" and "+ids.at(-1);
+    }
+    if(conflicts) {
+      const subject=opt||r ? "the claim that "+condition : "the condition “"+name(p.assumption)+"”";
+      why=group(t.support)+(t.support.length===1?" supports ":" support ")+subject+". "+
+        group(t.violate)+(t.violate.length===1?" contradicts":" contradict")+" it. "+
+        "EAGER withholds the request until the receiver resolves the disagreement.";
+    }
     else if(!t.candidate) {
       const opposite=t[side==="support"?"violate":"support"].length;
       if (opposite) why="The available evidence points toward a different operation. EAGER still needs "+count(k-opposite,"additional observation")+" consistent with that evidence before it can identify a candidate.";
@@ -70,8 +79,8 @@ const Walkthrough = (() => {
     } else if(t.candidate!==local.request.operation) {
       why="The observations give the receiver a reason to "+act(t.candidate)+". "+actor+" has asked to "+goal+" instead. "+
           (t.permission==="inapplicable"?"The existing permission applies only under the opposite condition.":"The receiver must resolve this mismatch before it checks permission.");
-    } else if(t.permission==="missing") why="The reports justify the request, but the receiver has no local permission for "+name(local.proposer)+" to "+goal+".";
-    else why="The receiver has "+count(n,"distinct observation")+" that justify the request to "+goal+". It has verified the requester’s local permission.";
+    } else if(t.permission==="missing") why="The evidence justifies the request to "+goal+". The receiver has no record that the requester has permission.";
+    else why=group(t[side])+(n===1?" justifies":" justify")+" the request to "+goal+". The receiver has checked that the requester has permission.";
     if(!local.request.current) why+=" The application has marked the observations as out of date, so EAGER must hold the request.";
     const control={
       hold:"EAGER keeps the request at the receiving station. The controller has no request to consider.",
@@ -93,11 +102,14 @@ const Walkthrough = (() => {
       story:opt ? vStory() : actor+" wants to "+goal+". The receiving computer runs EAGER. It checks whether "+condition+" using the reports it has received.",
       kind:opt?.[6]??"custom",
       policy:"The receiver checks whether "+condition+". If "+count(k,"distinct observation")+
-        " confirm this condition, the procedure calls for the operator to "+act(p.operation)+
-        ". If they contradict it, the alternative is to "+act(p.recovery)+". Any disagreement blocks both options.",
+        (k===1?" confirms":" confirm")+" this condition, the procedure calls for the operator to "+act(p.operation)+
+        ". If the same number of observations contradict the condition, the alternative is to "+act(p.recovery)+". Any disagreement blocks both options.",
       stage:latest && ["same acquisition","redelivery"].includes(t.steps.at(-1)) ?
-        "The latest report refers to observation "+latest.acquisition+" again. It adds no new measurement.":
-        latest ? source(latest)+" reports "+(latest.value===null?"an assessment of "+name(p.assumption):latest.value+" "+latest.unit)+" for observation "+latest.acquisition+".":
+        source(latest)+" sent another report about observation "+latest.acquisition+". EAGER has already counted that observation.":
+        latest ? source(latest)+(latest.value===null?
+          " sent report "+latest.report+" about observation "+latest.acquisition+". "+
+          ({support:"The source says the condition holds.",violate:"The source says the condition fails.",unknown:"The source cannot tell whether the condition holds."})[latest.verdict]:
+          " reports "+latest.value+" "+latest.unit+" for observation "+latest.acquisition+"."):
         "The receiver is waiting for the first report."
     };
   }
