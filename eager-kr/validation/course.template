@@ -9,12 +9,12 @@
 <main id="main">
 <!--FIRST-->
 <h1>Getting started with EAGER</h1>
-<p class="lead">EAGER is a Python library that checks whether the observations and permissions available to your program justify a proposed action. Your program calls <code>review()</code> and receives a decision it can use to wait or ask a controller for approval.</p>
+<p class="lead">EAGER is a Python library that checks whether the observations and permissions available to your program justify a proposed action. Your program calls <code>review()</code> to decide whether to wait or pass the request to a controller. The controller is the part of your system that can approve or refuse the action.</p>
 <p><strong>You run one Python script.</strong> The script imports EAGER and supplies the data. You do not need a running agent, a server, a robot or an API key. EAGER runs inside the script and never operates equipment.</p>
-<div class="jump"><a href="#install">Install and run</a><a href="#inputs">Understand the inputs</a><a href="#result">Use the result</a></div>
+<div class="jump"><a href="#install">Install and run</a><a href="#inputs">Understand the inputs</a><a href="#result">Use the result</a><a href="#adapt">Use your own data</a></div>
 
 <h2 id="example">Review an inspection request</h2>
-<p>A supervisor wants to inspect a production line. For this example, the supervisor has permission to request an inspection if two separate pressure measurements exceed 80 kilopascals (kPa) and no measurement contradicts them. The script supplies the readings as numbers.</p>
+<p>A supervisor wants to inspect a production line. The example gives the supervisor permission to request an inspection. Your script must also show that two separate pressure measurements exceed 80 kilopascals (kPa) and that no reading contradicts them. The script supplies simulated readings as numbers.</p>
 <section class="movie" aria-label="Animated Python example">
 <div class="controls">
 <button id="play" class="accent">▶ Play example</button>
@@ -23,7 +23,7 @@
 <label class="switch"><input type="checkbox" id="motion"> Motion</label>
 </div>
 <div class="progress" aria-label="Choose a step">
-<button>1. Rule</button><button>2. Permission</button><button>3. First reading</button><button>4. Copy</button><button>5. Decision</button>
+<button>1. Rule</button><button>2. Permission</button><button>3. First reading</button><button>4. Repeat report</button><button>5. Decision</button>
 </div>
 <div id="frame" aria-live="polite" aria-atomic="true">
 <h3 id="heading"></h3>
@@ -35,7 +35,7 @@
 </section>
 <noscript>Enable JavaScript for playback or follow the complete script and output below.</noscript>
 <script type="application/json" id="recording">{{frames}}</script>
-<script src="tutorial.js?v=1" defer></script>
+<script src="tutorial.js?v=2" defer></script>
 
 <section id="install" class="reading">
 <h2>Install and run the example</h2>
@@ -58,7 +58,7 @@
 <h3>3. Pass the observations</h3>
 <p>Each row below supplies the five arguments of one <code>job.measure()</code> call. The report ID identifies a message. The acquisition ID identifies the measurement the message describes.</p>
 <div class="table"><table><thead><tr><th>report</th><th>acquisition</th><th>source</th><th>value</th><th>unit</th></tr></thead><tbody>{{rows}}</tbody></table></div>
-<p>The first two messages refer to measurement A. EAGER counts it once. If you were adapting this example, you would replace these rows with data from your application and preserve the measurement ID whenever you receive a copy.</p>
+<p>The first two messages refer to measurement A. EAGER counts it once. Give each new measurement a new acquisition ID, even if its value matches a previous reading. Preserve that ID whenever you forward the same measurement.</p>
 </section>
 <section id="result" class="reading">
 <h2>Use the returned decision</h2>
@@ -70,6 +70,16 @@
 <tr><td><code>result.status</code></td><td><code>review</code></td><td>Your program can ask the controller.</td></tr>
 <tr><td><code>result.controller</code></td><td><code>pending</code></td><td>No controller response was supplied.</td></tr></tbody></table></div>
 <p><strong>Try one change.</strong> In the last call to <code>measure()</code>, change 91 to 74 and run the script again. Now A exceeds the limit while B falls below it. EAGER returns <code>hold</code> because the readings disagree. The script no longer prints the invitation to contact the controller.</p>
+<h2 id="adapt">Use your own data</h2>
+<p>Start with one decision your program already makes. Choose a condition you can test on each observation. Put the action appropriate when the condition holds in <code>operation</code> and the alternative in <code>recovery</code>. Your program must still tell <code>review()</code> which action someone actually requested.</p>
+<p>For each new decision, create a fresh <code>Scenario</code>. Name the sources your application trusts and the person or program making the request. Record only the permissions your application has verified. Supply one report per message, using the same unit as the rule. Call <code>review()</code> again when new information arrives.</p>
+<h3 id="diagnose">Find out why EAGER returned <code>hold</code></h3>
+<p>Run <code>print(result.explain())</code> after the review call. To inspect the same decision in your own code, check these fields in order.</p>
+<ol>
+<li><b>Does the evidence favor an action?</b> <code>result.support</code> and <code>result.violate</code> list the measurement IDs on each side of the rule. If both tuples contain IDs, the observations conflict. Otherwise, if neither side meets the required count, the evidence is insufficient. In either case, <code>result.candidate</code> is <code>None</code>.</li>
+<li><b>Did the requester propose that action?</b> Compare <code>result.candidate</code> with the action passed to <code>review()</code>. When the evidence favors a different action, <code>result.permission</code> is <code>inapplicable</code>. Permission for the requested action cannot resolve the mismatch. EAGER never substitutes another action.</li>
+<li><b>Which checks ran?</b> A permission of <code>unchecked</code> means EAGER stopped before checking permission. A value of <code>missing</code> means the requester lacks the required grant. If permission is <code>granted</code>, check whether your program marked the observations as current.</li>
+</ol>
 <details><summary>Inspect the evidence graph or save the decision</summary><p>Append these lines to the script. The last three lines create files in your current folder and replace any files with the same names.</p>
 {{export}}
 <p>Open <code>review.svg</code> to see which reports describe A. <code>evidence.json</code> holds the reports and procedure without local permissions. <code>private.json</code> also records the requester, permissions and decision. Keep it private. Use <b>Import JSON</b> in the <a href="playground.html">playground</a> to replay the saved review.</p></details>
@@ -77,7 +87,7 @@
 </section>
 <!--SECOND-->
 <h1>Call EAGER from an existing application</h1>
-<p class="lead">If your application already uses an agent, call EAGER after the agent proposes an action and before your program passes that action to a controller. Install EAGER in the Python environment that runs your application. Your agent can stay as it is.</p>
+<p class="lead">An agent selects an action. A controller can approve or refuse it. Your application calls EAGER between these two steps to check whether the agent’s request should reach the controller. Install EAGER in the Python environment that runs your application.</p>
 <p>This example continues the <a href="guide.html">pressure inspection</a>. Two ordinary Python functions stand in for the external systems. <code>propose_action()</code> returns the agent’s proposed action. <code>controller_allows()</code> returns a simulated refusal. Both run locally. No external service is contacted.</p>
 <section class="reading">
 <h2>Run the integration example</h2>
@@ -89,13 +99,13 @@
 <h2>Place the review call in your code</h2>
 <p>The function below belongs to your application. It receives the scenario that contains the reports, the action string from the agent and a Boolean indicating whether your application considers the observations current.</p>
 {{function}}
-<p>The first call to <code>job.review()</code> checks the request. If the status is <code>hold</code>, the function returns immediately without asking the controller. If it is <code>review</code>, your application calls the controller. The second call to <code>job.review()</code> records the controller’s response for the same request.</p>
+<p>The first call to <code>job.review()</code> checks the request. If the status is <code>hold</code>, the function returns immediately without asking the controller. If it is <code>review</code>, your application calls the controller. The second call to <code>job.review()</code> records the controller’s response for the same request. A refusal produces <code>veto</code>. Approval produces <code>clear</code>. Both values describe the response. Neither means the action has run.</p>
 <details><summary>View the complete runnable program</summary>{{code}}</details>
 <p><a href="eager-kr/examples/agent_review.py" download>Download agent_review.py</a></p>
 <h2>Connect your own components</h2>
-<p>Replace <code>propose_action()</code> with your agent’s action selection. Map its output to one configured operation string, such as <code>"inspect"</code>. Pass readings from your own source to <code>job.measure()</code>. Your application must authenticate the source and decide which permissions the requester has. Never let the proposed action create its own permission.</p>
+<p>Build <code>job</code> with <a href="guide.html#adapt">your own rule and data</a>. Replace <code>propose_action()</code> with your agent’s action selection. Map its output to one configured operation string, such as <code>"inspect"</code>. Pass readings from your own source to <code>job.measure()</code>. Your application must authenticate the source and decide which permissions the requester has. Never let the proposed action create its own permission.</p>
 <p>Replace <code>controller_allows()</code> with your controller’s check. Pass <code>True</code> for approval or <code>False</code> for refusal. With no response, leave the request pending. If the evidence, permission or request changes while you wait, obtain a fresh decision. Execution remains the application’s responsibility.</p>
-<p><strong>Try withholding permission.</strong> Remove <code>job.grant("inspect")</code> and rerun the file. EAGER returns <code>hold</code> and the line beginning <code>Controller received</code> disappears. This tells you that your code stopped the request before it reached the controller.</p>
+<p><strong>Try withholding permission.</strong> Remove <code>job.grant("inspect")</code> and rerun the file. EAGER returns <code>hold</code> and the line beginning <code>Controller received</code> disappears. To see why your code stopped the request, add <code>print(decision.explain())</code> at the end of the file. You can also <a href="guide.html#diagnose">check each field</a> on <code>decision</code>, the object returned by <code>process_request()</code>.</p>
 <a class="forward" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Read the Python API reference →</a>
 </section>
 <!--END-->
