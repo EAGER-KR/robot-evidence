@@ -115,6 +115,8 @@ def evaluate(logical=False):
     grid = defaultdict(lambda: [0, 0, 0, 0])
     delivery = [[0, 0] for _ in CHANNELS]
     loss = Counter()
+    hidden = Counter()
+    distinct = set()
     totals = [[0, 0] for _ in RULES]
     records = set(SIDES)
     n = admitted = 0
@@ -134,7 +136,16 @@ def evaluate(logical=False):
                 original = oracle(valid(sender + resident))
                 n += 1
                 admitted += sum(map(bool, truth))
-                loss[witnesses(votes)] += 1
+                kind = witnesses(votes)
+                loss[kind] += 1
+                if kind == 2:
+                    hidden[ci] += 1
+                    short = list(dict(votes).items())
+                    distinct.add((frozenset(votes), frozenset(short)))
+                    assert len(short) == 1
+                    e, label = short[0]
+                    new = [(next(x for x in ("cam:0", "cam:1", "cam:2") if x != e), label)]
+                    assert oracle(votes + new) != oracle(short + new)
                 for old, new in zip(original, truth):
                     delivery[ci][0] += int(bool(new) and not old)
                     delivery[ci][1] += int(bool(old) and not new)
@@ -152,6 +163,10 @@ def evaluate(logical=False):
     print("Deliveries, admissions, changed now, changed later:", n, admitted, loss[1], loss[2])
     print("False admissions and misses:", totals)
     assert (n, admitted, loss[1], loss[2]) == (123008, 24860, 19276, 588)
+    assert len(distinct) == 48
+    assert [hidden[i] for i in range(8)] == [36, 36, 36, 144, 0, 48, 0, 288]
+    print("One further observation suffices:", sum(hidden.values()), "deliveries,",
+          len(distinct), "distinct pairs", dict(zip(CHANNELS, map(hidden.__getitem__, range(8)))))
     assert list(map(tuple, totals)) == EXPECTED
     assert list(map(tuple, delivery)) == EFFECTS
     assert len(grid) == 576
