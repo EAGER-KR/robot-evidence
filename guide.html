@@ -9,12 +9,12 @@
 <main id="main">
 
 <h1>Getting started with EAGER</h1>
-<p class="lead">EAGER is a Python library that checks whether the observations and permissions available to your program justify a proposed action. Your program calls <code>review()</code> and receives a decision it can use to wait or ask a controller for approval.</p>
+<p class="lead">EAGER is a Python library that checks whether the observations and permissions available to your program justify a proposed action. Your program calls <code>review()</code> to decide whether to wait or pass the request to a controller. The controller is the part of your system that can approve or refuse the action.</p>
 <p><strong>You run one Python script.</strong> The script imports EAGER and supplies the data. You do not need a running agent, a server, a robot or an API key. EAGER runs inside the script and never operates equipment.</p>
-<div class="jump"><a href="#install">Install and run</a><a href="#inputs">Understand the inputs</a><a href="#result">Use the result</a></div>
+<div class="jump"><a href="#install">Install and run</a><a href="#inputs">Understand the inputs</a><a href="#result">Use the result</a><a href="#adapt">Use your own data</a></div>
 
 <h2 id="example">Review an inspection request</h2>
-<p>A supervisor wants to inspect a production line. For this example, the supervisor has permission to request an inspection if two separate pressure measurements exceed 80 kilopascals (kPa) and no measurement contradicts them. The script supplies the readings as numbers.</p>
+<p>A supervisor wants to inspect a production line. The example gives the supervisor permission to request an inspection. Your script must also show that two separate pressure measurements exceed 80 kilopascals (kPa) and that no reading contradicts them. The script supplies simulated readings as numbers.</p>
 <section class="movie" aria-label="Animated Python example">
 <div class="controls">
 <button id="play" class="accent">▶ Play example</button>
@@ -23,7 +23,7 @@
 <label class="switch"><input type="checkbox" id="motion"> Motion</label>
 </div>
 <div class="progress" aria-label="Choose a step">
-<button>1. Rule</button><button>2. Permission</button><button>3. First reading</button><button>4. Copy</button><button>5. Decision</button>
+<button>1. Rule</button><button>2. Permission</button><button>3. First reading</button><button>4. Repeat report</button><button>5. Decision</button>
 </div>
 <div id="frame" aria-live="polite" aria-atomic="true">
 <h3 id="heading"></h3>
@@ -35,7 +35,7 @@
 </section>
 <noscript>Enable JavaScript for playback or follow the complete script and output below.</noscript>
 <script type="application/json" id="recording">[{"code": "from eager_kr import Procedure, Rule, Scenario\n\nrule = Rule(metric=\"pressure\", unit=\"kPa\", operator=\"\u003c=\", limit=80)\nprocedure = Procedure(\n    attempt=\"run_1\", version=\"v1\", assumption=\"pressure_ok\",\n    operation=\"resume\", recovery=\"inspect\", model=\"limit_check\", rule=rule,\n)\nprint(rule.metric, rule.operator, rule.limit, rule.unit)", "output": "pressure \u003c= 80 kPa"}, {"code": "job = Scenario(procedure, sources=[\"gauge\"], proposer=\"supervisor\", minimum=2)\npermission = job.grant(\"inspect\")\nprint(\"Requester:\", permission.proposer)\nprint(\"Permitted request:\", permission.operation)\nprint(\"Measurements required:\", job.minimum)", "output": "Requester: supervisor\nPermitted request: inspect\nMeasurements required: 2", "proposer": "supervisor", "grant": "inspect", "minimum": 2}, {"code": "reading = job.measure(report=\"r1\", acquisition=\"A\", source=\"gauge\", value=87, unit=\"kPa\")\nprint(\"Assessment:\", reading.verdict)\nresult = job.review(\"inspect\", current=True)\nprint(\"Above limit:\", result.violate)\nprint(\"Decision:\", result.status)", "output": "Assessment: violate\nAbove limit: ('A',)\nDecision: hold", "rows": [{"report": "r1", "acquisition": "A", "source": "gauge", "verdict": "violate", "value": 87, "unit": "kPa"}], "ids": ["A"], "status": "hold", "minimum": 2}, {"code": "job.measure(report=\"r2\", acquisition=\"A\", source=\"gauge\", value=87, unit=\"kPa\")\nresult = job.review(\"inspect\", current=True)\nprint(\"Reason:\", result.steps[-1])\nprint(\"Above limit:\", result.violate)\nprint(\"Decision:\", result.status)", "output": "Reason: same acquisition\nAbove limit: ('A',)\nDecision: hold", "rows": [{"report": "r1", "acquisition": "A", "source": "gauge", "verdict": "violate", "value": 87, "unit": "kPa"}, {"report": "r2", "acquisition": "A", "source": "gauge", "verdict": "violate", "value": 87, "unit": "kPa"}], "ids": ["A"], "status": "hold", "minimum": 2}, {"code": "job.measure(report=\"r3\", acquisition=\"B\", source=\"gauge\", value=91, unit=\"kPa\")\nresult = job.review(\"inspect\", current=True)\nprint(\"Above limit:\", result.violate)\nprint(\"Decision:\", result.status)\nprint(\"Permission:\", result.permission)\nprint(\"Controller:\", result.controller)\nif result.status == \"review\":\n    print(\"Ready to ask the controller.\")", "output": "Above limit: ('A', 'B')\nDecision: review\nPermission: granted\nController: pending\nReady to ask the controller.", "rows": [{"report": "r1", "acquisition": "A", "source": "gauge", "verdict": "violate", "value": 87, "unit": "kPa"}, {"report": "r2", "acquisition": "A", "source": "gauge", "verdict": "violate", "value": 87, "unit": "kPa"}, {"report": "r3", "acquisition": "B", "source": "gauge", "verdict": "violate", "value": 91, "unit": "kPa"}], "ids": ["A", "B"], "status": "review", "minimum": 2}]</script>
-<script src="tutorial.js?v=1" defer></script>
+<script src="tutorial.js?v=2" defer></script>
 
 <section id="install" class="reading">
 <h2>Install and run the example</h2>
@@ -114,7 +114,7 @@ Ready to ask the controller.</pre>
 <h3>3. Pass the observations</h3>
 <p>Each row below supplies the five arguments of one <code>job.measure()</code> call. The report ID identifies a message. The acquisition ID identifies the measurement the message describes.</p>
 <div class="table"><table><thead><tr><th>report</th><th>acquisition</th><th>source</th><th>value</th><th>unit</th></tr></thead><tbody><tr><td>r1</td><td>A</td><td>gauge</td><td>87</td><td>kPa</td></tr><tr><td>r2</td><td>A</td><td>gauge</td><td>87</td><td>kPa</td></tr><tr><td>r3</td><td>B</td><td>gauge</td><td>91</td><td>kPa</td></tr></tbody></table></div>
-<p>The first two messages refer to measurement A. EAGER counts it once. If you were adapting this example, you would replace these rows with data from your application and preserve the measurement ID whenever you receive a copy.</p>
+<p>The first two messages refer to measurement A. EAGER counts it once. Give each new measurement a new acquisition ID, even if its value matches a previous reading. Preserve that ID whenever you forward the same measurement.</p>
 </section>
 <section id="result" class="reading">
 <h2>Use the returned decision</h2>
@@ -126,6 +126,16 @@ Ready to ask the controller.</pre>
 <tr><td><code>result.status</code></td><td><code>review</code></td><td>Your program can ask the controller.</td></tr>
 <tr><td><code>result.controller</code></td><td><code>pending</code></td><td>No controller response was supplied.</td></tr></tbody></table></div>
 <p><strong>Try one change.</strong> In the last call to <code>measure()</code>, change 91 to 74 and run the script again. Now A exceeds the limit while B falls below it. EAGER returns <code>hold</code> because the readings disagree. The script no longer prints the invitation to contact the controller.</p>
+<h2 id="adapt">Use your own data</h2>
+<p>Start with one decision your program already makes. Choose a condition you can test on each observation. Put the action appropriate when the condition holds in <code>operation</code> and the alternative in <code>recovery</code>. Your program must still tell <code>review()</code> which action someone actually requested.</p>
+<p>For each new decision, create a fresh <code>Scenario</code>. Name the sources your application trusts and the person or program making the request. Record only the permissions your application has verified. Supply one report per message, using the same unit as the rule. Call <code>review()</code> again when new information arrives.</p>
+<h3 id="diagnose">Find out why EAGER returned <code>hold</code></h3>
+<p>Run <code>print(result.explain())</code> after the review call. To inspect the same decision in your own code, check these fields in order.</p>
+<ol>
+<li><b>Does the evidence favor an action?</b> <code>result.support</code> and <code>result.violate</code> list the measurement IDs on each side of the rule. If both tuples contain IDs, the observations conflict. Otherwise, if neither side meets the required count, the evidence is insufficient. In either case, <code>result.candidate</code> is <code>None</code>.</li>
+<li><b>Did the requester propose that action?</b> Compare <code>result.candidate</code> with the action passed to <code>review()</code>. When the evidence favors a different action, <code>result.permission</code> is <code>inapplicable</code>. Permission for the requested action cannot resolve the mismatch. EAGER never substitutes another action.</li>
+<li><b>Which checks ran?</b> A permission of <code>unchecked</code> means EAGER stopped before checking permission. A value of <code>missing</code> means the requester lacks the required grant. If permission is <code>granted</code>, check whether your program marked the observations as current.</li>
+</ol>
 <details><summary>Inspect the evidence graph or save the decision</summary><p>Append these lines to the script. The last three lines create files in your current folder and replace any files with the same names.</p>
 <div class="file"><span>Optional · add at the end of first_review.py</span><button data-copy>Copy</button></div><pre tabindex="0">print(result.explain())
 result.render(&quot;review.svg&quot;)

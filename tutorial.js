@@ -107,7 +107,7 @@
         text(90,y+5,row.report+"  ·  "+row.value+" "+row.unit,15,ink,600,group);
         const dest=coords[frame.ids.indexOf(row.acquisition)];
         arrow(161,y,277,dest,"",last);
-        text(207,y-10,"describes",12,teal);
+        text(209,y+(dest<y?17:-12),"describes",12,teal);
       });
       frame.ids.forEach((id,i)=>{
         const row=frame.rows.find(r=>r.acquisition===id),y=coords[i];
@@ -141,13 +141,18 @@
     diagram(frame);
     if(i===4)pause();
   }
-  function step(i){show(i);pause()}
+  function reveal(){
+    const movie=el("frame").closest(".movie");
+    const rect=movie.getBoundingClientRect();
+    if(rect.top<0 || rect.bottom>innerHeight)movie.scrollIntoView({block:"start",behavior:"instant"});
+  }
+  function step(i){show(i);pause();reveal()}
   function run(){
     el("play").textContent="Ⅱ Pause";
     timer=setTimeout(()=>{show(index+1);if(index<4)run()},9000);
   }
   steps.forEach((b,i)=>b.onclick=()=>step(i));
-  el("play").onclick=()=>{if(timer){pause();return}if(index===4)show(0);else diagram(frames[index]);run()};
+  el("play").onclick=()=>{if(timer){pause();return}if(index===4)show(0);else diagram(frames[index]);reveal();run()};
   el("back").onclick=()=>step(Math.max(0,index-1));
   el("next").onclick=()=>step(Math.min(4,index+1));
   el("motion").checked=!matchMedia("(prefers-reduced-motion: reduce)").matches;
