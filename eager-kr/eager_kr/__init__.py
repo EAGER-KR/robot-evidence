@@ -6,7 +6,10 @@ from .graph import Binding, EvidenceGraph, Report, Scope
 from .merge import Combined, Summary, summarize
 from .policy import Receiver, ReviewPolicy
 
+from .simple import Eager
+
 __all__ = [
+    "Eager",
     "Authority",
     "Binding",
     "Combined",
@@ -20,4 +23,4 @@ __all__ = [
     "Summary",
     "summarize",
 ]
-__version__ = "0.1.1"
+__version__ = "0.2.0"

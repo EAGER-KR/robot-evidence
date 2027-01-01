@@ -61,7 +61,7 @@ For recovery alone, any support blocks the request permanently under additions. 
 | 3 | 14 | 18 | 24 | 28 |
 | 4 | 18 | 22 | 28 | 32 |
 
-There are 16 × 256 × 256 = 1,048,576 evaluations. This finite check supplements the proof.
+There are 16 × 256 × 256 = 1,048,576 evaluations. This finite check checks these predictions on the stated domain.
 
 ## Alignment and joint selection
 
@@ -69,7 +69,7 @@ Each validated pair associates an acquisition with one of four recommendations, 
 
 Let $S=\sum_{i=0}^{k-1}\binom{n}{i}$ for $1\le k\le n$. Assume fixed scope, stable validation and arbitrary overlap. Each uniform label has $S$ possible nonempty states, one for every nonempty subthreshold subset and one for saturation. Empty and conflict add two more. Alignment needs $2+2S$ states and the full choice needs $2+4S$.
 
-**Theorem 1.** Returning both answers requires $2+6S$ states. Empty and uniform joint histories already determine alignment. In joint conflict the first bits can still agree. Keep one of $2S$ uniform alignment states or the absorbing alignment conflict. Together these give $1+4S+2S+1$ states. Every additional state is reachable because different valid reports for a single acquisition may disagree on the second bit. Merging both validated summaries separately suffices. For necessity, any two distinct reachable pairs differ in one component. A common addition separating that component also separates the pair. For alignment alone any such addition can be lifted to full recommendations by choosing the second bit. The bound counts distinguishable states, independent of object size or serialization.
+**Combined state count.** Returning both answers requires $2+6S$ states. Empty and uniform joint histories already determine alignment. In joint conflict the first bits can still agree. Keep one of $2S$ uniform alignment states or the absorbing alignment conflict. Together these give $1+4S+2S+1$ states. Every additional state is reachable because different valid reports for a single acquisition may disagree on the second bit. Merging both validated summaries separately suffices. For necessity, any two distinct reachable pairs differ in one component. A common addition separating that component also separates the pair. For alignment alone any such addition can be lifted to full recommendations by choosing the second bit. The bound counts distinguishable states, independent of object size or serialization.
 
 | IDs | Threshold | Alignment | Full choice | Both answers |
 |---:|---:|---:|---:|---:|
@@ -79,6 +79,10 @@ Let $S=\sum_{i=0}^{k-1}\binom{n}{i}$ for $1\le k\le n$. Assume fixed scope, stab
 | 3 | 1 | 4 | 6 | 8 |
 | 3 | 2 | 10 | 18 | 26 |
 | 3 | 3 | 16 | 30 | 44 |
+
+## What the state count covers
+
+Fix the scope, local permissions and validation outcomes. If two histories agree after every addition, they still agree after a shared update because the union of that update and any future addition is itself an allowed addition. Commutativity permits replacing either merge input by an equivalent history. Thus the equivalence classes provide a merge operation. Distinguishable histories must have different summaries. This describes information retained for these decisions, excluding the dictionary of identifiers and raw records needed to revalidate a disputed assertion.
 
 ## Distributed graph exchange
 
@@ -114,3 +118,26 @@ For both disturbances, adding bracing to realignment reduced mean slide by 7.73 
 Each rule selects one of four stored responses or holds. The current pair shares one offset estimate and load notice. Stale inputs reverse offset presence and load. A copied pair repeats one ID. A conflict adds an opposing third ID. Loss of approval and controller veto always prevent selection. A refresh supplies the current pair without advancing time. Select realignment when the absolute estimated offset exceeds 2 mm and bracing when a load is announced.
 
 For each of the 36 replay cells, selected motions equal 180 minus holds. Failures equal selections minus completions. Conditional success is undefined when every decision is a hold. Premature selections can succeed physically. The 6,480 decisions reuse 720 stored trajectories and are dependent. Public verification checks the aggregate tables, without rerunning simulation or re-estimating intervals.
+
+## Delivery-level analysis
+
+Among 123,008 deliveries, retaining the last report per acquisition changed a current answer in 19,276. In another 588 it preserved the current answers but discarded a disagreement. Deduplicating identical acquisition–recommendation entries within each record, with acquisition names fixed, gave **48 ordered pairs** of complete and shortened sets. Every shortened set contained a single acquisition. Adding its surviving recommendation under one other identifier exposed the discrepancy in every case. These are enumerated cases, not independent estimates of operational risk.
+
+| Delivery condition | Hidden differences |
+|---|---:|
+| Intact | 36 |
+| Reversed | 36 |
+| Duplicate | 36 |
+| Omit first | 144 |
+| Omit sender | 0 |
+| Opposing | 48 |
+| Stale | 0 |
+| Disputed ID | 288 |
+
+Run [the verifier](eager-kr/validation/study4.py) with `--logical` after installing the core. It tests the single-addition construction independently of the search over all candidate additions.
+
+## Interpreting the controls
+
+Study 1 reconstructs a particular trusted record including its acquisition ID. In Study 2 a different observation may instead contribute to corroboration. In Study 4 the receiver validates the delivery union before projection. Resolving disputes can require the raw records.
+
+In replay, the always-both control substitutes the combination after evidence selection but before procedure, permission and controller checks. The combination differs from the evidence-selected response on 120 current states, and on 120 states in each refreshed copy and stale condition. It remains subject to approval and veto. This mismatch differs from selecting before sufficient evidence arrives.

@@ -1,4 +1,4 @@
-// Interactive companion to EAGER, Theorem 1 and Study 4. All examples use stable validation.
+// Interactive companion to EAGER, combined state counts and Study 4. All examples use stable validation.
 (() => {
   const el = id => document.getElementById('eg'+id);
   const fmt = x => x.toLocaleString('en-US');

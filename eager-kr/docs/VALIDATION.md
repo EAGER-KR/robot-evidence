@@ -2,6 +2,10 @@
 
 [Quickstart](../README.md) · [API](API.md) · [Exchange](EXCHANGE.md)
 
+## Version 0.2.0 diagnostics
+
+Run `python examples/start.py` for the first decision. The tests also cover custom tools, conflict, revocation, controller veto and post-selection substitution. The Study 4 verifier reconstructs 48 distinct pairs from 588 deliveries and tests whether one additional observation separates each pair. The substitution diagnostic uses the published state counts and the replay rule. It does not rerun MuJoCo or alter archived decisions.
+
 ## Public checks
 
 From the repository root, use Python 3.10–3.13 in a fresh virtual environment. The validation extra pins the graph and numerical dependencies used in the study. Leave Python assertions enabled.
