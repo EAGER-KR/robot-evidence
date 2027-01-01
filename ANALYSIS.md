@@ -1,6 +1,6 @@
 # EAGER · Decision preservation for continuation and recovery
 
-[Framework](https://kauroy1994.github.io/robot-evidence/#control) · [Compare histories](https://kauroy1994.github.io/robot-evidence/#preservation) · [Joint verification](https://kauroy1994.github.io/robot-evidence/#joint) · [Reproduction map](README.md#reproduction-map)
+[Framework](https://eager-kr.github.io/robot-evidence/#control) · [Compare histories](https://eager-kr.github.io/robot-evidence/#preservation) · [Joint verification](https://eager-kr.github.io/robot-evidence/#joint) · [Reproduction map](README.md#reproduction-map)
 
 ## Decision query
 
@@ -15,7 +15,7 @@ J_s=[|E_s|\ge k_s]\land[E_{-s}=\varnothing],\qquad
 D_P(H,q)=\bigvee_{s\in\{+,-\}}(J_s\land G_s\land L_s).
 $$
 
-Clearance additionally requires the current controller decision $K_b(q,y)$ for local state $y$. A procedure edit cannot establish approval. Authorization and current readings must be rechecked before actuation. The [Figure 1 controls](https://kauroy1994.github.io/robot-evidence/#control) instantiate equal thresholds. The joint explorer permits distinct thresholds.
+Clearance additionally requires the current controller decision $K_b(q,y)$ for local state $y$. A procedure edit cannot establish approval. Authorization and current readings must be rechecked before actuation. The [Figure 1 controls](https://eager-kr.github.io/robot-evidence/#control) instantiate equal thresholds. The joint explorer permits distinct thresholds.
 
 ## Present and future sufficiency
 
