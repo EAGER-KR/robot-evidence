@@ -3,11 +3,23 @@
 <style>article svg{width:100%;min-width:700px;height:auto}article pre{white-space:pre-wrap;overflow-wrap:anywhere}article pre[id]{white-space:pre}article .scroll{margin:18px 0}</style></head>
 <body><a class="skip" href="#install">Skip to installation</a>
 <nav><a class="logo" href="./">◈ EAGER</a><a href="./">Research</a><a href="guide.html">Playground</a><a href="learn.html" aria-current="page">Learn Python</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
-<main><header><div><small>Python 3.10+ &nbsp; / &nbsp; EAGER 0.3.0</small><h1>From observation to decision</h1><p>Predict each result before running the example. Compare your output with the graph and test your understanding by changing one input.</p></div><div class="actions"><a class="button primary" href="guide.html">Open playground</a><a class="button" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Jupyter notebook ↗</a></div></header>
-<div class="course"><aside aria-label="Course index"><a href="#install">Getting started</a>{{nav}}
+<main><header><div><small>Python 3.10+ &nbsp; / &nbsp; EAGER 0.3.0</small><h1>How does EAGER decide whether a request can go to a controller?</h1><p>These lessons follow the information from the person or device that reports an observation to the computer that reviews a request. You can read the first example without installing anything.</p></div><div class="actions"><a class="button primary" href="guide.html">Open playground</a><a class="button" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Jupyter notebook ↗</a></div></header>
+<div class="course"><aside aria-label="Course index"><a href="#start">Start with the problem</a><a href="#install">Install and run</a>{{nav}}
 <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Data formats &amp; API ↗</a></aside>
-<div style="min-width:0"><article id="install" class="card"><h2>Run your first review</h2>
-<p>Use Git and Python 3.10 or later. In a terminal, run the commands below in a new folder. The package uses the standard library at runtime. Installation may fetch build tools. No API key or hardware is needed.</p>
+<div style="min-width:0"><article class="card" id="start"><h2>Why would three reports count as two measurements?</h2>
+<p>A supervisor wants a production line inspected. A gauge measures pressure in the line. The receiving computer runs EAGER to decide whether the supervisor’s request should go to the equipment controller. The controller can still refuse the inspection.</p>
+<p>For this example, the facility has given the supervisor permission to request an inspection when two different measurements exceed 80 kilopascals (kPa). If another measurement is at or below that limit, the facility requires the disagreement to be resolved first.</p>
+<div class="hint"><strong>The first report</strong><p>The gauge measures 87 kPa. We call that measurement A. The gauge sends its value in a message called r1. EAGER waits because the receiving computer has only one measurement above the limit.</p>
+<strong>The second report</strong><p>The computer receives another message, r2, about measurement A. The gauge has taken no new measurement. EAGER still has only one reason to believe the pressure is too high.</p>
+<strong>The third report</strong><p>The gauge measures 91 kPa and sends report r3 about this new measurement, B. The receiving computer now has two distinct measurements above the limit. EAGER checks the supervisor’s permission and finds that the controller may consider the request.</p></div>
+<p><a href="guide.html">Watch the reports arrive in the playground</a>. Select <b>Next report</b> twice. Look for the two arrows that meet at measurement A. Select the next report once more to see what changes when the gauge reports 74 kPa.</p>
+<h3>What does the program actually decide?</h3>
+<p>When EAGER returns <code>hold</code>, the receiving computer must withhold the request. When it returns <code>review</code>, the controller may consider it. The controller’s response comes from outside EAGER. A refusal produces <code>veto</code> and an approval produces <code>clear</code>. None of these values turns on a machine.</p>
+<h3>How the example becomes a Python program</h3>
+<p>You tell the program which condition to test, who may send observations, and who is asking for the inspection. The example names the condition <code>pressure_ok</code>. The comparison <code>pressure &lt;= 80</code> defines what that name means. When a measurement exceeds the limit, the program records <code>violate</code>. That word describes the pressure condition. It says nothing about whether the supervisor has permission.</p>
+<p>The receiver keeps that permission in a separate record called a <em>grant</em>. Sending a copy of the measurement to another receiving station does not give that station the same permission.</p></article>
+<article id="install" class="card"><h2>Run the example on your computer</h2>
+<p>Use a terminal with Git and Python 3.10 or later installed. The first command downloads the project. The second opens the project directory. The third creates an isolated Python environment so the example can use its own installed package.</p>
 <button data-copy="installcode">Copy commands</button>
 <pre id="installcode" tabindex="0">git clone https://github.com/EAGER-KR/robot-evidence.git
 cd robot-evidence
@@ -19,11 +31,16 @@ python -c "import eager_kr; print(eager_kr.__version__)"
 mkdir practice
 cd practice
 python ../eager-kr/examples/inspect_line.py</pre>
-<p>Expect 0.3.0, a grant, two holds and a review. Open review.svg. In the <a href="guide.html">playground</a>, import private.json to reproduce the final decision. Use a fresh working folder because examples replace files with matching names.</p>
-<p>Each lesson is independent. Download its script and run <code>python lesson-1.py</code> in the same environment, changing the number as needed. Alternatively open <code>eager-kr/docs/course.ipynb</code> in a Jupyter kernel with the package installed.</p>
-<h3>What you supply</h3><p>Name one attempt and one versioned assumption. Choose a planned operation and a recovery. Identify trusted sources and a proposer. Supply measurements with units or symbolic assertions. Set local grants and supply freshness and controller results separately.</p>
-<h3>What you receive</h3><p>An inspectable record of every delivery, the distinct acquisitions on each side, the applicable operation, the local checks and a decision. A hold prevents referral. Review awaits the controller. Veto and clear record its supplied response. Nothing executes.</p>
-<p class="note">These synthetic examples illustrate mechanics. They supply no operating limits for real equipment. Authenticate reports and enforce permissions externally.</p></article>
+<p>The version command should print <code>0.3.0</code>. The example then prints the supervisor’s permission and describes how EAGER interpreted each message. Look for <code>hold</code> after r1, <code>hold</code> again after r2, and <code>review</code> after r3. The supervisor is still waiting for the controller’s answer.</p>
+<h3>What did the script save?</h3>
+<p>The script creates three files in the <code>practice</code> folder. Running it again replaces these files, so copy them first if you want to preserve an earlier run.</p>
+<ul><li>Open <b>review.svg</b> in a browser. Follow the arrows from the gauge to its reports. Reports r1 and r2 both point to A. This picture helps you check why the count stayed at one.</li>
+<li>Open <b>evidence.json</b> in a text editor. Each entry describes a report. The field <code>report</code> names the message. The field <code>acquisition</code> names the measurement. A second receiver can read this file and apply its own permissions.</li>
+<li>In the <a href="guide.html">playground</a>, choose <b>Import JSON</b> and select <b>private.json</b>. This file also records the supervisor’s permission and the decision. The browser repeats the checks and tells you whether it obtained the same result. Keep this record private.</li></ul>
+<h3>How to use each lesson</h3>
+<p>In lesson 1, choose <b>Download script</b>. Move the downloaded file to your practice folder and run <code>python lesson-1.py</code> there. The lesson shows what the script should print. Use the same process for later lessons, changing the filename to match the downloaded script.</p>
+<p>If you already use Jupyter, open <code>eager-kr/docs/course.ipynb</code> from the project directory and select a Python environment that has EAGER installed. Each lesson starts a separate example. Run its code cells from top to bottom.</p>
+<p>After lesson 10, try the <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/examples/observatory.ipynb">telescope application</a>. The astronomer needs three distinct images. Decide whether an archive copy should count as a new image before you run it.</p></article>
 {{lessons}}</div></div></main>
 <footer>University of Alabama · MIND Lab &nbsp; / &nbsp; <a href="#install">Back to installation</a></footer>
 <script>

@@ -22,7 +22,7 @@ button:disabled{opacity:.52;cursor:default}
 :focus-visible{outline:3px solid #b65e00;outline-offset:3px}
 label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:620;min-width:0}
 input,select{font-size:16px;font-weight:400;min-width:0}
-.bar{align-items:end}.bar a{margin:auto 0 8px auto}#intro{font-size:15px;max-width:none}
+.bar{align-items:end}.bar a{margin:0 0 8px 0;font-size:14px}#intro{font-size:15px;max-width:none}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:18px;margin:14px 0}
 .card{padding:clamp(16px,2vw,28px);background:white;border:1px solid var(--edge);border-radius:16px;min-width:0;margin:18px 0;box-shadow:0 3px 8px #102c3705;overflow-wrap:anywhere}
 .workspace .card{margin:0}.tag{background:#e7f4ef;color:var(--leaf);padding:5px 9px;border-radius:5px;text-transform:none}
@@ -54,3 +54,36 @@ footer{margin-top:44px;padding:22px 0;border-top:1px solid var(--edge);font-size
 article{scroll-margin:16px}article img{width:100%;min-width:630px}article details{padding:12px 0}
 @media(max-width:960px){.workspace,.course{grid-template-columns:1fr}.course aside{position:static;max-height:none;grid-template-columns:1fr 1fr}nav .logo{width:100%}.bar a{margin-left:0}}
 @media(max-width:560px){nav{font-size:14px;gap:10px}header{padding-top:22px}.timeline input{order:5;flex-basis:100%}.actions,.bar{gap:8px}.workspace{gap:12px}.card{border-radius:12px}.timeline button{padding:7px 10px}#step{font-size:13px}.two{grid-template-columns:1fr}.course{gap:8px}}
+
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.walk #story{max-width:89ch;font-size:18px}
+.walk .note{margin:0}
+.walk .timeline{padding-bottom:0}
+#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.participant{border:1px solid var(--edge);padding:16px;border-radius:12px;background:#f7faf9}
+.participant:nth-child(3){background:#ecf6f2;border-color:#aacbc4}
+.participant svg{height:84px;display:block;margin:0 auto 12px}
+.participant h3{font:650 18px/1.35 system-ui;letter-spacing:-.02em}
+.participant p{font-size:15px;color:#263c4b}
+.participant summary{font-size:14px}
+#handoff{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;justify-content:center;margin:20px 0}
+.rail{position:relative;height:2px;background:#096656;flex:1;max-width:200px}
+.rail:after{content:"";position:absolute;top:-4px;right:0;width:8px;height:8px;border-top:2px solid #096656;border-right:2px solid #096656;transform:rotate(45deg)}
+.rail.blocked{background:none;border-top:2px dashed #9c3d50}
+.rail.blocked:after{border:0;border-right:3px solid #9c3d50;height:16px;top:-9px;transform:none}
+.rail:not(.blocked) i{position:absolute;left:0;top:-5px;background:#096656;width:12px;height:12px;border-radius:50%}
+body:not(.still) .rail i{animation:send 1.35s ease both}
+body:not(.still) .rail:nth-of-type(4) i{animation-delay:1.4s}
+body:not(.still) .paper{animation:hand 1.2s ease both}
+body:not(.still) .pulse{transform-origin:center;animation:read .85s 1.3s ease both}
+body:not(.still) .needle{transform-origin:58px 40px;animation:readGauge .8s ease both}
+body:not(.still) .relation{animation:traceLine .9s ease both}
+@keyframes send{from{left:0;opacity:0}25%,80%{opacity:1}to{left:95%;opacity:0}}
+@keyframes hand{from{transform:translate(-12px,4px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes readGauge{from{transform:rotate(-45deg)}to{transform:rotate(0)}}
+@keyframes read{50%{transform:scale(1.16)}}
+@keyframes traceLine{from{stroke-dasharray:0 300}to{stroke-dasharray:300 0}}
+.dark summary{color:#a4eed6}.dark details{margin-bottom:18px}
+.walk a{font-weight:600}#checks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1060px){#roles{grid-template-columns:repeat(2,minmax(0,1fr))}.participant svg{float:left;width:84px;height:64px;margin:0 12px 6px 0}.participant details{clear:both}}
+@media(max-width:610px){#roles{grid-template-columns:1fr}.participant svg{width:78px}.walk .timeline{gap:6px}.walk #story{font-size:16px}#handoff{font-size:12px;gap:6px}#handoff span:not(.rail){max-width:70px}.walk .timeline input{flex-basis:100%}#roles p{margin-bottom:8px}}

@@ -956,7 +956,7 @@ python -m pip install ./eager-kr
 mkdir practice
 cd practice
 python ../eager-kr/examples/inspect_line.py</code></pre>
-<p>Expect two holds followed by review. Open <code>review.svg</code> and inspect <code>evidence.json</code>. Import <code>private.json</code> in the playground to replay the local decision. Keep private records local.</p></div></div></section>
+<p>The gauge sends two reports about the same measurement. The computer waits for a second measurement before referring the supervisor’s request to the controller. Open <code>review.svg</code> to see which reports refer to the same measurement. Import <code>private.json</code> in the playground to reproduce the review.</p></div></div></section>
 <section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
 <p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover Studies 1–3, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
 <p><a href="https://github.com/EAGER-KR/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md">Definitions and derivations ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>

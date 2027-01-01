@@ -2,6 +2,14 @@
 
 [Playground](https://eager-kr.github.io/robot-evidence/guide.html) · [Ten lessons](https://eager-kr.github.io/robot-evidence/learn.html) · [Notebook](course.ipynb) · [Receiver](API.md) · [Exchange profiles](EXCHANGE.md)
 
+## Who knows what?
+
+A source observes an event and sends a report to a receiver. The receiver runs EAGER. A proposer asks the receiver to consider an operation. The receiver checks the reports against a rule and checks its own list of permissions. Only an eligible request can go to the controller. The application supplies the response from that controller.
+
+For example, a camera observes a package. Its report names the captured frame and gives a defect score. A warehouse supervisor asks to release the package. The receiver can see only the reports it has received. It cannot infer whether another camera has an undelivered report. The camera cannot grant the supervisor permission by sending a report. The controller may still refuse a request after the receiver finds it eligible.
+
+Read a diagram from source to report to observation. Each arrow names a relationship. When two reports point to the same observation, they share a sampling event. Read `result.explain_reports()` to see how each report affected the count. Read `result.explain()` to understand the decision. The stable program fields are available through `result.trace()`.
+
 ## Choose the right representation
 
 | Task | Public entry point | Main artifact |
@@ -22,7 +30,7 @@ from eager_kr import Procedure, Rule, Scenario
 
 p = Procedure(attempt="lot-8", version="v1", assumption="intact",
               operation="release", recovery="reinspect", model="camera-v2",
-              rule=Rule(metric="defects", unit="ratio", operator="<=", limit=0.05))
+              rule=Rule(metric="defect_score", unit="ratio", operator="<=", limit=0.05))
 job = Scenario(p, sources=["east", "west"], proposer="line_lead", minimum=2)
 grant = job.grant("reinspect")
 job.measure("r1", "A", "east", 0.03, "ratio")
@@ -40,7 +48,7 @@ Expected output
 
 ```text
 Authorization(proposer='line_lead', version='v1', assumption='intact', when='violate', operation='reinspect')
-HOLD reinspect | intact | support ['A', 'B'], violate [], need 2. Evidence favors release. reinspect requires violate. Permission inapplicable. Controller not reached.
+The requester "line_lead" asks the receiver to consider the operation "reinspect". The condition "intact" means that defect_score is at most 0.05 ratio. EAGER compares measured values with this limit. EAGER requires 2 distinct observations with the same assessment and no contrary evidence. The observations that support the condition are A, B. No observations contradict the condition. The evidence favors "release". The procedure allows "reinspect" only when the condition fails. The existing permission therefore does not apply. EAGER holds the request and does not consult the controller.
 r1 A counted
 r2 A same acquisition
 r3 B counted
