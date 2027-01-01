@@ -1,67 +1,115 @@
-# EAGER: Evidence and Authority Graphs for Execution Review in Physical AI
+# EAGER for Python
 
-**Evidence and Authority Graphs for Execution Review** · Python 3.10+ · Research prototype 0.1.1
+Decide whether the evidence for a proposed operation is sufficient to refer it to a controller. EAGER records the reasons for a hold and the permissions checked. It never actuates equipment.
 
-EAGER lets a receiver check whether the evidence for a proposed operation satisfies a procedure and whether the receiver has authorized it. A second report can refer to the same acquisition as the first. Counting reports would then give the appearance of corroboration. EAGER tracks both identities, preserves disagreements and checks grants locally each time the caller requests review.
+[First review](#first-review) · [Adapt the example](#adapt-the-example) · [Troubleshooting](#troubleshooting) · [API](docs/API.md) · [Multiple agents](docs/EXCHANGE.md) · [Research](docs/VALIDATION.md)
 
-The distribution is `eager-kr`. Import `eager_kr`. This implementation is separate from the existing `eager` PyPI package and the [EAGER reinforcement learning project](https://github.com/flowersteam/EAGER). Install from this repository. The package has not been published to PyPI.
+## Start here
 
-## Install from this directory
-
-```bash
-python -m pip install .             # core, no runtime dependencies
-python -m pip install '.[exchange]' # optional RDF and GraphML support
-python -m unittest discover -s tests -v
-```
-
-Run the examples from `eager-kr/` after installation. Only the third requires the exchange extra.
+Use Python 3.10 or later. With Git installed, run these commands in a terminal. Skip the first two commands if you are in the repository's `eager-kr` directory. The package is installed from source. The core requires no extra dependencies.
 
 ```bash
-python examples/review.py
-python examples/hidden_loss.py
-python examples/exchange.py
+git clone https://github.com/EAGER-KR/robot-evidence.git
+cd robot-evidence/eager-kr
+python -m pip install .
+python examples/start.py
 ```
 
-## Review a recovery request
+## First review
+
+A supervisor may request inspection when two distinct measurements indicate that pressure exceeds a limit. One gauge reading arrives twice under different report IDs. A new reading then confirms the violation. In the same environment, save the following as `first_review.py` and run `python first_review.py`.
 
 ```python
-from eager_kr import (Authority, Binding, EvidenceGraph, Receiver, Report,
-                      ReviewPolicy, Scope)
+from eager_kr import Eager
 
-scope = Scope("R17", "V1", "fixed")
-brace = Binding("V1", "fixed", "violate", "brace1")
-grants = Authority(proposers={"planner"})
-grants.grant(brace)
-robot = Receiver(ReviewPolicy(2), permit={("inspector", "M1")},
-                 bindings={brace}, authority=grants)
-first = Report("h1", "cam:17", "inspector", *scope, "M1", "violate")
-robot.merge(EvidenceGraph([first, first._replace(h="h2")]))
-request = dict(scope=scope, proposer="planner", operation="brace1", current=True)
-assert robot.review(**request).status == "hold"       # one acquisition
-robot.merge(EvidenceGraph([first._replace(h="h3", e="cam:18")]))
-assert robot.review(**request).status == "review"     # two acquisitions
-assert robot.review(**request, controller=False).status == "veto"
-before = robot.review(**request, controller=True)
-grants.revoke(brace)
-result = robot.review(**request, controller=True)
-assert result.status == "hold"
-assert before.context.grant_present and not result.context.grant_present
-print(result.explanation, result.supporting_evidence)
+job = Eager(
+    attempt="run-7", version="v1", assumption="pressure within limit",
+    operation="resume", recovery="inspect", reporter="gauge",
+    model="pressure-v1", proposer="supervisor", min_observations=2,
+)
+job.authorize("inspect")
+
+
+def show():
+    result = job.evaluate("inspect", current=True)
+    print(result.status, len(result.supporting_evidence), result.explanation)
+
+
+job.observe(report_id="r1", observation_id="sample-1", verdict="violate")
+show()
+job.observe(report_id="r2", observation_id="sample-1", verdict="violate")
+show()
+job.observe(report_id="r3", observation_id="sample-2", verdict="violate")
+show()
 ```
 
-The controller input records an external check. EAGER never commands a motor. A successful review concerns the reports delivered to this receiver. A later report can overturn it. Recheck the current snapshot, authority and controller at the point of use.
+Expected output from both scripts
 
-## Learn and reproduce
+```text
+hold 1 insufficient distinct acquisitions
+hold 1 insufficient distinct acquisitions
+review 2 review
+```
 
-| Question | Guide | Run |
-| --- | --- | --- |
-| Which prior observations count? | [Policy and API](docs/API.md) | `python examples/review.py` |
-| Why save a conflict that currently changes nothing? | [Merging and exchange](docs/EXCHANGE.md) | `python examples/hidden_loss.py` |
-| How do I translate between agents? | [Wire profiles](docs/EXCHANGE.md#exchange-profiles) | `python examples/exchange.py` |
-| Which results were reproduced? | [Validation record](docs/VALIDATION.md) | `python validation/theory.py` with `.[validation]` for the public checks |
+The number is the count of distinct supporting observations. The second report describes sample 1 again, so the count stays at one. The third report describes sample 2. The request now qualifies for a controller check. No equipment has been instructed to move.
 
-The paper evaluated [0.1.0](https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). The 0.1.1 source adds immutable review context, explicit input checks and a [synthetic Study 4 verifier](validation/study4.py). The scalar and joint implementation uses a common threshold. The H2 graph profile assumes fixed procedure bindings, and the private H2 replay requires archived inputs. The examples and unit tests use synthetic inputs. No inference endpoint, network service, GPU, simulator or robot is required to run the library. Install dependencies before running offline.
+## Adapt the example
 
-## Scope
+1. **Name the procedure.** Set `attempt` to the current run, `version` to the procedure revision and `assumption` to the condition being assessed. Create a fresh instance for a new run.
+2. **Choose both actions.** A `support` verdict favors the planned `operation`. A `violate` verdict favors the `recovery`. An `unknown` verdict provides no vote. The high-level interface sets both tool names for you.
+3. **Identify the source.** Set `reporter` and `model` to the trusted source and assessment method. You must authenticate incoming data and check its scope before using this single-source interface. EAGER takes verdicts as input. It does not interpret raw measurements.
+4. **Decide who may propose an action.** Set `proposer` and authorize each permitted action explicitly. No action is approved initially. A grant is local to this instance. Use `job.revoke("inspect")` to withdraw it.
+5. **Preserve identity.** Use a unique report ID for each assertion. Repeat the observation ID whenever reports describe the same measurement. Different readings can agree. A duplicate never counts twice. Conflicting uses of one report ID invalidate that identifier.
+6. **Read the result.** Supply `current=True` only after confirming that readings remain current. Inspect `status`, `reasons`, `supporting_evidence`, `rejected_reports` and `context`. Evaluate again whenever records, grants or controller results change.
 
-This prototype assumes authenticated fields, stable names for acquisitions, and a shared interpretation of procedures. It cannot detect missing reports, measure sensor independence, enforce physical safety or resolve semantic differences between ontologies. Use the exchange adapters only with trusted data in the documented profile. Research use requires independent validation for any new procedure or physical setting.
+| Status | What to do next |
+|---|---|
+| `hold` | Inspect the reasons. More observations can address missing corroboration. A surviving contrary verdict blocks both branches. |
+| `review` | Request a separate controller decision for the exact proposed operation. |
+| `veto` | The controller declined the proposed operation. |
+| `clear` | The supplied checks passed for this snapshot. Recheck before use. |
+
+For the example above, `job.evaluate("inspect", current=True, controller=False)` records a veto. Pass the external controller's actual result, never a constant chosen to force clearance.
+
+### Industrial inspection
+
+This second example evaluates a planned operation. An opposing reading subsequently withdraws eligibility.
+
+```python
+from eager_kr import Eager
+
+line = Eager(attempt="lot-8", version="v3", assumption="seal intact",
+             operation="pack", recovery="reinspect", reporter="camera",
+             model="seal-v2", proposer="line lead")
+line.authorize("pack")
+line.observe(report_id="r1", observation_id="frame-A", verdict="support")
+line.observe(report_id="r2", observation_id="frame-B", verdict="support")
+assert line.evaluate("pack", current=True).status == "review"
+line.observe(report_id="r3", observation_id="frame-C", verdict="violate")
+assert "conflicting evidence" in line.evaluate("pack", current=True).reasons
+```
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| Import fails | Install with the same interpreter used to run the script. The import is `eager_kr`, the directory is `eager-kr`. |
+| Count stays at one | Inspect observation IDs and rejected reports. Never assign a fresh observation ID to a copy. |
+| Missing local authority | Check that the requested operation has a local grant for this procedure. |
+| Unbound operation | Check the verdict and the requested action. Support selects the planned action, violation selects recovery. |
+| Unexpected conflict | Check both signs and the scope. Do not discard inconvenient reports. |
+| Tool mismatch in the advanced API | Set `EvidenceGraph(..., tools=(planned, fallback))` consistently on every graph. |
+
+## Beyond one source
+
+Use the [advanced receiver](docs/API.md) for multiple issuers, reports spanning attempts, disputed IDs across scopes or joint choices. The single-source interface assigns its configured metadata to every observation. Never use it to relabel unverified peer data.
+
+| Goal | Run from this directory |
+|---|---|
+| Review, revoke and inspect a grant | `python examples/review.py` |
+| See two holds diverge after one update | `python examples/hidden_loss.py` |
+| Exchange reports between agents | `python -m pip install '.[exchange]'` then `python examples/exchange.py` |
+| Run the tests | `python -m unittest discover -s tests -v` |
+| Reproduce the synthetic studies | [Validation instructions and archive limits](docs/VALIDATION.md) |
+
+The paper evaluated [0.1.0](https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). Version 0.1.1 added review context and synthetic exchange verification. Version 0.2.0 adds the `Eager` interface while retaining `Receiver` and the original decision semantics. See the [release record](../RELEASES.md).
