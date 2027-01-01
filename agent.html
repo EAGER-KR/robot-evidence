@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent integration · EAGER for Python</title>
+<link rel="stylesheet" href="tutorial.css?v=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav><a class="brand" href="./">◈ EAGER</a><a href="guide.html" >Getting started</a><a href="agent.html" aria-current="page">Agent integration</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">API reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
+<main id="main">
+
+<h1>Call EAGER from an existing application</h1>
+<p class="lead">If your application already uses an agent, call EAGER after the agent proposes an action and before your program passes that action to a controller. Install EAGER in the Python environment that runs your application. Your agent can stay as it is.</p>
+<p>This example continues the <a href="guide.html">pressure inspection</a>. Two ordinary Python functions stand in for the external systems. <code>propose_action()</code> returns the agent’s proposed action. <code>controller_allows()</code> returns a simulated refusal. Both run locally. No external service is contacted.</p>
+<section class="reading">
+<h2>Run the integration example</h2>
+<p>After <a href="guide.html#install">installing EAGER</a>, open a terminal in the <code>robot-evidence</code> directory and run the following command.</p>
+<div class="file"><span>Terminal</span><button data-copy>Copy</button></div><pre tabindex="0">python eager-kr/examples/agent_review.py</pre>
+<h3>Expected output</h3>
+<pre class="expected">Agent proposed: inspect
+EAGER returned: review
+Controller received: inspect
+Final status: veto</pre>
+<p>The agent proposes inspection. EAGER checks the observations and local permission, then returns <code>review</code>. Your application passes the operation to the simulated controller, which refuses it. EAGER records that response as <code>veto</code>. No equipment moves.</p>
+<h2>Place the review call in your code</h2>
+<p>The function below belongs to your application. It receives the scenario that contains the reports, the action string from the agent and a Boolean indicating whether your application considers the observations current.</p>
+<div class="file"><span>From agent_review.py</span><button data-copy>Copy</button></div><pre tabindex="0">def process_request(job, action, current):
+    result = job.review(action, current=current)
+    print(&quot;EAGER returned:&quot;, result.status)
+    if result.status == &quot;review&quot;:
+        reply = controller_allows(action)
+        result = job.review(action, current=current, controller=reply)
+    return result</pre>
+<p>The first call to <code>job.review()</code> checks the request. If the status is <code>hold</code>, the function returns immediately without asking the controller. If it is <code>review</code>, your application calls the controller. The second call to <code>job.review()</code> records the controller’s response for the same request.</p>
+<details><summary>View the complete runnable program</summary><div class="file"><span>agent_review.py</span><button data-copy>Copy</button></div><pre tabindex="0">from eager_kr import Procedure, Rule, Scenario
+
+
+def propose_action():
+    # Stand-in for the action selected by your existing agent.
+    return &quot;inspect&quot;
+
+
+def controller_allows(action):
+    # Simulate a controller that refuses the inspection.
+    print(&quot;Controller received:&quot;, action)
+    return False
+
+
+def process_request(job, action, current):
+    result = job.review(action, current=current)
+    print(&quot;EAGER returned:&quot;, result.status)
+    if result.status == &quot;review&quot;:
+        reply = controller_allows(action)
+        result = job.review(action, current=current, controller=reply)
+    return result
+
+
+procedure = Procedure(
+    attempt=&quot;run_2&quot;, version=&quot;v1&quot;, assumption=&quot;pressure_ok&quot;,
+    operation=&quot;resume&quot;, recovery=&quot;inspect&quot;, model=&quot;limit_check&quot;,
+    rule=Rule(metric=&quot;pressure&quot;, unit=&quot;kPa&quot;, operator=&quot;&lt;=&quot;, limit=80),
+)
+job = Scenario(procedure, sources=[&quot;gauge&quot;], proposer=&quot;planner&quot;, minimum=2)
+job.grant(&quot;inspect&quot;)
+
+# These two dictionaries stand in for messages received by your application.
+readings = [
+    {&quot;report&quot;: &quot;r1&quot;, &quot;acquisition&quot;: &quot;A&quot;, &quot;source&quot;: &quot;gauge&quot;, &quot;value&quot;: 87, &quot;unit&quot;: &quot;kPa&quot;},
+    {&quot;report&quot;: &quot;r2&quot;, &quot;acquisition&quot;: &quot;B&quot;, &quot;source&quot;: &quot;gauge&quot;, &quot;value&quot;: 91, &quot;unit&quot;: &quot;kPa&quot;},
+]
+for reading in readings:
+    job.measure(**reading)
+
+action = propose_action()
+print(&quot;Agent proposed:&quot;, action)
+decision = process_request(job, action, current=True)
+print(&quot;Final status:&quot;, decision.status)</pre></details>
+<p><a href="eager-kr/examples/agent_review.py" download>Download agent_review.py</a></p>
+<h2>Connect your own components</h2>
+<p>Replace <code>propose_action()</code> with your agent’s action selection. Map its output to one configured operation string, such as <code>"inspect"</code>. Pass readings from your own source to <code>job.measure()</code>. Your application must authenticate the source and decide which permissions the requester has. Never let the proposed action create its own permission.</p>
+<p>Replace <code>controller_allows()</code> with your controller’s check. Pass <code>True</code> for approval or <code>False</code> for refusal. With no response, leave the request pending. If the evidence, permission or request changes while you wait, obtain a fresh decision. Execution remains the application’s responsibility.</p>
+<p><strong>Try withholding permission.</strong> Remove <code>job.grant("inspect")</code> and rerun the file. EAGER returns <code>hold</code> and the line beginning <code>Controller received</code> disappears. This tells you that your code stopped the request before it reached the controller.</p>
+<a class="forward" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Read the Python API reference →</a>
+</section>
+
+</main>
+<footer><a href="./">EAGER research</a><a href="playground.html">Interactive playground</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Additional examples</a></footer>
+<script>
+for(const b of document.querySelectorAll("[data-copy]")){
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent="Copied"}catch{b.textContent="Select the code below to copy"}};
+}
+</script>
+</body></html>
