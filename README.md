@@ -1,6 +1,6 @@
 # EAGER: Evidence and Authority Graphs for Execution Review in Physical AI
 
-**Kaushik Roy and Ashraf Abdul-Muumin** · MIND Lab, The University of Alabama
+**Ashraf Abdul-Muumin and Kaushik Roy** · MIND Lab, The University of Alabama
 
 EAGER is a Python library that checks whether a proposed operation has enough evidence and the required local permission to go to a controller. Your script supplies the observations, permission and requested action. EAGER returns a decision. It never operates equipment.
 
