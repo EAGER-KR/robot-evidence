@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Secure and Robust Control and Recovery in Physical AI · MIND Lab</title>
-<meta name="description" content="An interactive companion to the knowledge representation framework for secure and robust control and recovery in Physical AI. Explore the decision graph, joint state bounds, three studies, and Unitree H2 replay.">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI · MIND Lab</title>
+<meta name="description" content="Explore EAGER, Evidence and Authority Graphs for Execution Review in Physical AI. Test evidence updates, compare six graph translations, inspect the Unitree H2 simulation and run the Python library.">
 
 
 <style>
@@ -494,6 +494,8 @@ header small span{display:block;color:#526675;margin-top:2px}
 @media(prefers-reduced-motion:reduce){main :is(button,.btn){transition:none}}
 </style>
 <link rel="stylesheet" href="companion.css?v=joint1">
+<link rel="stylesheet" href="eager.css?v=010">
+<script defer src="eager.js?v=010"></script>
 <script src="joint.js?v=joint1"></script>
 <script src="pilot.js?v=joint1"></script>
 <nav id="siteNav" aria-label="Research companion">
@@ -506,10 +508,13 @@ header small span{display:block;color:#526675;margin-top:2px}
 <a href="#preservation">Analysis</a>
 <div id="navStudies"><button id="studyToggle" aria-controls="studyLinks" aria-expanded="false">Studies <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 6 5 5 5-5"/></svg></button>
 <div id="studyLinks" hidden>
-<a href="#joint"><span>±</span>Joint state bound</a>
+<a href="#joint"><span>±</span>Two-branch bound</a>
+<a href="#combined"><span>∑</span>Combined queries</a>
 <a href="#study1"><span>01</span>Context and clearance</a>
 <a href="#results"><span>02</span>Information loss</a>
 <a href="#sensitivity"><span>03</span>Copies and overlap</a>
+<a href="#exchange"><span>04</span>Graph exchange</a>
+<a href="#library"><span>Py</span>Python library</a>
 <a href="#materials"><span>↗</span>Reproduce results</a>
 </div></div>
 <a href="#pilot">H2 pilot</a>
@@ -542,9 +547,9 @@ header small span{display:block;color:#526675;margin-top:2px}
 </script>
 <main><header id="introKR">
 <div class="introCopy"><small>Physical AI &nbsp; / &nbsp; Knowledge representation</small>
-<h1>Secure and robust <em>control and recovery</em></h1>
-<p>When the assumptions behind a plan change, a robot must decide whether it may continue, switch to a recovery action, or hold. That decision depends on what it knows about the world and who may authorize the next action.</p>
-<div class="krButtons"><a class="btn" href="#control">Explore Figure 1 ↓</a><a class="btn" href="#joint">Test the joint bound ↓</a></div>
+<h1 class="egTitle" aria-label="EAGER: Evidence and Authority Graphs for Execution Review in Physical AI"><em>EAGER</em><u>E</u>vidence and <u>A</u>uthority <u>G</u>raphs for <u>E</u>xecution <u>R</u>eview in Physical AI</h1>
+<p>When a socket shifts during insertion, should the robot continue, realign or hold? EAGER checks what the evidence supports and which operations the receiver can authorize. The controller retains a veto.</p>
+<div class="krButtons"><a class="btn" href="#control">Explore EAGER ↓</a><a class="btn" href="#library">Python library ↓</a></div>
 </div>
 <div id="routeBox" data-route="recover">
 <div class="routeTop"><span>Live decision graph</span><button id="routePause" type="button">Pause motion</button></div>
@@ -572,25 +577,7 @@ header small span{display:block;color:#526675;margin-top:2px}
 <div class="gapKR"><div><small>Research gap</small><h2>Which decisions survive a change of representation?</h2></div>
 <div><p>Knowledge graphs can describe a procedure. Monitors can detect a violation. Agent interfaces can carry the result. These capabilities leave open which relationships the receiver must retain to reach the same decision as an agent with the full record.</p>
 <p>Two records may justify the same actions today and diverge when both receive the same evidence tomorrow. We formalize continuation and recovery as queries, then test whether each representation preserves their answers before and after exchange.</p></div></div>
-<div class="krIndex"><a href="#preservation"><b>01 &nbsp; Present decisions ↗</b>Find records that look identical but require different actions.</a><a href="#joint"><b>02 &nbsp; Future decisions ↗</b>Change the evidence and compute how many states a receiver needs.</a><a href="#pilot"><b>03 &nbsp; Physical outcomes ↗</b>Separate a successful motion from an admissible decision.</a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<div class="krIndex"><a href="#preservation"><b>01 &nbsp; Present decisions ↗</b>Find records that look identical but require different actions.</a><a href="#exchange"><b>02 &nbsp; Graph exchange ↗</b>See when a lost report changes a future decision.</a><a href="#pilot"><b>03 &nbsp; Physical outcomes ↗</b>Separate a successful motion from an admissible decision.</a></div>
 
 <section id="control"><div class="row"><small>Figure 1 &nbsp; / &nbsp; Interactive framework</small><span id="runBadge" aria-live="polite"></span></div>
 <h2>When may the robot continue or recover?</h2>
@@ -678,17 +665,17 @@ tabs('agents',[['MCP inspection','The harness calls an inspection tool through t
 <div class="krCols"><div class="krDark"><small id="krInput"></small><div id="krHist"></div><p class="krNote" id="krKey"></p></div>
 <div class="krPaper" aria-live="polite"><small id="krStage"></small><span class="krHeadline" id="krTitle"></span><p id="krReason"></p><div id="krAnswers"></div></div></div>
 <h3>How much memory does recovery alone require?</h3>
-<p>Fix one recovery request. Each admissible violation counts once. Support for the original assumption blocks recovery. Change the number of possible events and the threshold to explore Proposition 1.</p>
+<p>Fix one recovery request. Each admissible violation counts once. Support for the original assumption blocks recovery. Change the number of possible events and the threshold to explore the minimum for recovery.</p>
 <div class="krCols"><div class="krPaper"><label>Possible event IDs · n <output id="knOut"></output><input type="range" min="1" max="12" value="6" id="kn" aria-label="Possible event IDs"></label><label>Required violations · k <output id="kkOut"></output><input type="range" min="1" max="6" value="4" id="kk" aria-label="Required violations"></label>
 <p id="kClasses"></p><details><summary>Why must the sets stay distinct?</summary><p>Take two different sets below threshold. Pick an event present only in the first, swapping the names if needed. Extend the second to k − 1 events without that event. Add this same extension to both. Only the first reaches k. Any summary that had merged the sets would give the same answer to both.</p></details></div>
 <div class="krDark" aria-live="polite"><small>Minimum fixed-length storage · one scope</small><span class="krHeadline" id="kBits"></span><div id="kRail" class="krRail" aria-hidden="true"></div><p id="kFormula"></p><p class="krNote">Each teal segment groups sets of a given size. Amber adds two states, threshold reached and recovery blocked. Bits exclude the ID dictionary and records needed for audit. Validation must stay fixed and additions may overlap arbitrarily.</p></div></div>
 <p>To decide whether to continue as well, the receiver must distinguish different kinds of support. <a href="#joint">Compare the two-branch result ↓</a></p>
 <h3>Can a copy limit replace observation IDs?</h3>
-<p>Proposition 2 applies when all groupings consistent with the limit are possible, no contrary report exists and every other check passes. Each group below represents one possible acquisition.</p>
+<p>The delivery bound applies when all groupings consistent with the limit are possible, no contrary report exists and every other check passes. Each group below represents one possible acquisition.</p>
 <div class="krCols"><div class="krPaper"><label>Reports per event, at most · B <output id="kbOut"></output><input type="range" id="kb" aria-label="Maximum reports per event" min="1" max="4" value="3"></label><label>Required events · k <output id="ktOut"></output><input type="range" id="kt" aria-label="Required events" min="1" max="4" value="3"></label><label>Received reports · m <output id="kmOut"></output><input type="range" id="km" aria-label="Received reports" min="0" max="16" value="6"></label><button id="kEdge">Test the first sufficient count</button></div>
 <div class="krDark" aria-live="polite"><small>Fewest possible distinct observations</small><span class="krHeadline" id="kMin"></span><div class="krTiles" id="kPacked" aria-hidden="true"></div><p id="kBound"></p><p class="krNote">Each bar is one report. Adjacent groups alternate colors. The groups pack reports as tightly as the cap allows. A certificate concerns this request only. The receiver still cannot infer overlap with another agent’s reports.</p></div></div></section>
 <section id="joint">
-<small>Decision preservation &nbsp; / &nbsp; Appendix A.3 &amp; C.4</small>
+<small>Decision preservation &nbsp; / &nbsp; Continuation and recovery</small>
 <h2>One memory for both branches</h2>
 <p>A recovery-only summary can discard every distinction once support arrives. For a robot that can also continue, the same support may be exactly what it needs. How much must it remember to answer <em>both</em> questions after any update?</p>
 <div class="jointGrid"><div class="jointBlock">
@@ -720,8 +707,8 @@ const at=id=>document.getElementById(id), put=(id,x)=>at(id).textContent=x;
 const modes=[
  ['Reports after projection','Representation error','One answer must be wrong','With no IDs both records read “violation, violation.” Admitting both accepts a copy. Holding both loses a valid recovery. In this two-history population the minimum total error and the unavoidable misses at zero false admissions are both one.',['−','−'],['−','−'],1,0],
  ['Validated acquisitions','Rule error','The missing distinction is visible','Counting reports would still admit both histories. Counting acquisitions now separates the two decisions. Repeated delivery of E17 contributes one observation.',['E17','E18'],['E17','E17'],1,0],
- ['Local record + incoming E18','Proposition 1 · overlap','Equal counts diverge after exchange','Each receiver starts with one violation. Adding E18 brings A to two distinct events. For B, E18 is already present. A local count answers the first question but cannot answer the next.',['E17','E18'],['E18','E18'],1,0],
- ['Two violations + one addition','Proposition 1 · conflict','Support overrides the threshold','Both histories already qualify. A receives a contrary observation. B receives another violation. Only A enters the blocked state, which persists as long as accepted evidence can only grow.',['E17','E18','E19 +'],['E17','E18','E19 −'],0,1],
+ ['Local record + incoming E18','Recovery · overlap','Equal counts diverge after exchange','Each receiver starts with one violation. Adding E18 brings A to two distinct events. For B, E18 is already present. A local count answers the first question but cannot answer the next.',['E17','E18'],['E18','E18'],1,0],
+ ['Two violations + one addition','Recovery · conflict','Support overrides the threshold','Both histories already qualify. A receives a contrary observation. B receives another violation. Only A enters the blocked state, which persists as long as accepted evidence can only grow.',['E17','E18','E19 +'],['E17','E18','E19 −'],0,1],
  ['Both reached threshold · remove E17','Outside the guarantee','The reached state cannot undo a removal','Both histories had the same reached state. Removing E17 leaves A with one event and B with two. A summary that discarded the IDs at threshold cannot undo this update.',['× E17','E18'],['× E17','E18','E19'],0,1]
 ];
 function display(i){
@@ -752,7 +739,20 @@ for(const id of ['kn','kk'])at(id).oninput=bits;
 for(const id of ['kb','kt','km'])at(id).oninput=bound;
 at('kEdge').onclick=()=>{at('km').value=+at('kb').value*(+at('kt').value-1)+1;bound()};bits();bound();
 })();
-</script><section id="study1"><small>Study 1 &nbsp; / &nbsp; Context and clearance</small><h2>Can a veto recover missing context?</h2>
+</script><section id="combined" class="eg">
+<small>Theorem 1 &nbsp; / &nbsp; Combined queries</small>
+<h2>What if the robot needs both answers?</h2>
+<div class="egPair">
+<div><p>A two-bit recommendation tells the robot whether to realign the probe and whether to brace the socket. Two observations can agree on alignment while disagreeing on bracing. A receiver that remembers only the joint conflict loses the alignment answer.</p>
+<label for="egN">Acquisition IDs <select id="egN"><option>1</option><option>2</option><option selected>3</option></select></label>
+<label for="egK">Threshold <select id="egK"><option>1</option><option selected>2</option><option>3</option></select></label>
+<p class="egNote">Choose one of the six settings verified over 50,462,976 history–addition pairs. Validation stays fixed and evidence can overlap.</p></div>
+<figure class="egPanel" aria-live="polite"><figcaption>Minimum distinguishable states</figcaption>
+<div class="egBars" id="egCounts"></div><p id="egDelta"></p></figure>
+</div>
+<a href="https://github.com/kauroy1994/robot-evidence/blob/main/ANALYSIS.md#alignment-and-joint-selection">Read the argument ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/validation/theory.py">Inspect the CPU check ↗</a>
+</section>
+<section id="study1"><small>Study 1 &nbsp; / &nbsp; Context and clearance</small><h2>Can a veto recover missing context?</h2>
 <p>Filling missing fields with expected values led to 768 false reviews. The controller blocked half, leaving 384 incorrect clearances. The controller bit independently allows half of all cases by construction. Compare how five receivers handle the same 14,336 synthetic requests, of which 256 qualify for review.</p>
 <div class="tabs" id="receivers"></div><div class="flowgrid" id="reviewStats" aria-live="polite"></div><p class="explain" id="reviewExplain"></p>
 <details><summary>How the population was constructed</summary><p>For each of two branches, we use one matching record and six single-field mismatches. Each record has 64 patterns of visible fields. We vary proposer authority, tool approval, current readings and controller permission independently across 16 settings. One valid observation suffices. Review uses the first three checks. The fourth acts only after review. Clearances are simulated.</p><a href="control.js" download>Download control.js</a> · Run <code>node control.js</code></details></section><section id="results"><small>Study 2 &nbsp; / &nbsp; Information loss and rule choice</small><h2>Which errors can a better rule prevent?</h2><p>Removing observation IDs still permits 98 of 128 eligible requests. Removing the procedure version forces all 128 to wait. We enumerate 21,952 synthetic assignments. Compare a rule that simply skips a missing check with the best rule that admits no ineligible requests.</p><div class="fieldLine"><label for="field">Representation</label><select id="field"></select></div><div class="metricPair" aria-live="polite"><div class="metric"><div class="row">False admissions · direct rule<b id="fp"></b></div><div class="track"><div id="bad"></div></div><p>Out of 21,824 ineligible inputs. The bar ends at the largest observed error count (1,152).</p><p id="why"></p></div><div class="metric"><div class="row">Eligible requests retained<b id="tp"></b></div><div class="track"><div id="good"></div></div><div class="tiles" aria-hidden="true" id="dots"></div><div class="tileKey"><span>Retained</span><span>Held</span></div><p>Out of 128 eligible inputs under a zero false admission constraint.</p></div></div>
@@ -808,7 +808,35 @@ const [total,w]=[[[671,0],[171,0],[21,0],[1,0]],[[8080,0],[2248,486],[304,145],[
 el('batches').innerHTML=Array.from({length:k},(_,i)=>'<b class="'+(i===k-1?'plus':'')+'" style="--wait:'+i*.12+'s">Event '+(i+1)+' · '+'●'.repeat(i===k-1?1:m)+'</b>').join('');
 el('copyloss').textContent='Each dot represents one report. '+(k-1)+' prior event'+(k===2?'':'s')+' can explain up to '+(m*(k-1))+' reports. Report '+(m*(k-1)+1)+' certifies event '+k+'. With zero false admissions, the best rule retains '+(total-w).toLocaleString('en-US')+' of '+total.toLocaleString('en-US')+' eligible assignments and withholds '+w.toLocaleString('en-US')+'.'}
 el('threshold').onchange=sweep;el('copies').onchange=el('copyK').onchange=copySweep;sweep();copySweep();
-</script><section id="pilot">
+</script><section class="eg" id="exchange">
+<small>Study 4 &nbsp; / &nbsp; Distributed graph exchange</small>
+<h2>When does a lost report change a decision?</h2>
+<p>Two reports about acquisition A recommend <strong>00</strong> (insert directly) and <strong>11</strong> (realign and brace). EAGER retains the conflict. A receiver that keeps only the last report sees just one acquisition. Both hold for now. Add a second acquisition to see what each receiver does next.</p>
+<div class="egDemo">
+<div class="row"><strong>Same update, two receivers</strong><div id="egSteps" role="group" aria-label="Add a recommendation for acquisition B"><button type="button" data-add="" aria-pressed="true">Before</button><button type="button" data-add="11" aria-pressed="false">B agrees · 11</button><button type="button" data-add="10" aria-pressed="false">B differs · 10</button></div></div>
+<div aria-live="polite" aria-atomic="true"><div class="egPair" id="egRecords"></div><p id="egWhy"></p></div>
+</div>
+<p>Keeping only the last report changed the state on <strong>19,864</strong> of 123,008 deliveries. Current decisions changed on 19,276. For each of the remaining <strong>588</strong>, a common addition exposed the loss. These counts describe the enumerated records under stable validation.</p>
+<div class="egPair">
+<div><h3>Compare exchange rules</h3>
+<label for="egRule">Receiver or translation rule</label><select id="egRule"></select>
+<p id="egDesc"></p><p class="egNote">Each agent has 124 possible nonempty records. Eight delivery conditions produce 123,008 deliveries. We check two alignment branches and one joint selection per delivery.</p></div>
+<figure class="egPanel" aria-live="polite"><figcaption>Errors per direction · 369,024 decisions</figcaption><div class="egBars" id="egErrors"></div><p id="egTotal"></p></figure>
+</div>
+<details><summary>Six translations, shared inputs and local timing</summary>
+<p>Each directed translation uses a common vocabulary. EAGER matched centralized review of the delivered evidence on all 2,214,144 checks across six routes. Omitted reports can still hide conflicts. The eight rules reuse these same cases for 17,713,152 comparisons.</p>
+<div class="egRoute"><table><caption>Original median elapsed time and mean message sizes for 288 complete transfers per direction</caption><thead><tr><th>Route</th><th>Sent (B)</th><th>Target (B)</th><th>Time (ms)</th></tr></thead><tbody>
+<tr><td>NT → LD</td><td>2,469</td><td>2,874</td><td>3.69</td></tr>
+<tr><td>LD → NT</td><td>2,874</td><td>2,469</td><td>3.83</td></tr>
+<tr><td>NT → GraphML</td><td>2,469</td><td>2,983</td><td>2.55</td></tr>
+<tr><td>GraphML → NT</td><td>2,983</td><td>2,469</td><td>2.58</td></tr>
+<tr><td>LD → GraphML</td><td>2,874</td><td>2,983</td><td>3.70</td></tr>
+<tr><td>GraphML → LD</td><td>2,983</td><td>2,874</td><td>3.61</td></tr>
+</tbody></table></div>
+<p>NT denotes N-Triples and LD denotes JSON-LD. The original median over 1,728 complete transfers was 3.11 ms. Two repeats gave 3.28 and 5.58 ms. The sender and receiver communicated through a local pipe on one two-core Codespace. External network delays are excluded.</p>
+<p>All six routes also matched the 1,080 archived H2 reference requests. These 6,480 route checks and the 6,480 policy replays below both use the same 720 simulated trajectories.</p></details>
+</section>
+<section id="pilot">
 <small>Unitree H2 &nbsp; / &nbsp; MuJoCo pilot</small><h2>Can a robot succeed on insufficient evidence?</h2>
 <p>Physical completion and admissibility measure different outcomes. We compare four responses on the same 180 simulated states, then vary the evidence and decision rule while keeping that set of motions fixed.</p>
 <div class="duo"><div><h3>1. Choose a disturbance</h3><div id="hDist"></div><h3>2. Choose a response</h3><div id="hAct"></div><p id="hTip" aria-live="polite"></p></div>
@@ -901,10 +929,23 @@ q('Why').textContent=({duplicate:'The count-reports rule selects a successful tr
 }
 q('Case').onchange=()=>{q('Rule').value=({duplicate:'count_reports',replay:'ignore_attempt',clean:'always_both',contradiction:'majority'})[q('Case').value]||'always_both';replay()};q('Rule').onchange=()=>replay();update();replay()
 })();
-</script><section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
-<p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover the three enumerations, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
+</script><section id="library" class="eg">
+<small>Python library &nbsp; / &nbsp; Research prototype 0.1.0</small>
+<h2>Run EAGER on your own evidence</h2>
+<div class="egPair"><div><p>Install <code>eager-kr</code> from the repository with Python 3.10 or newer. The core uses only the standard library. The receiver records which acquisitions count, why reports were excluded and whether local authority permits review. The controller supplies a separate decision.</p>
+<div class="krButtons"><a class="btn" href="https://github.com/kauroy1994/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/API.md">API guide ↗</a></div>
+<p><a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Exchange profiles ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Validation record ↗</a></p></div>
+<div class="egDemo"><div class="row"><strong>Reproduce the two holds</strong><button type="button" id="egCopy" aria-live="polite">Copy</button></div>
+<pre id="egCmd"><code>git clone https://github.com/kauroy1994/robot-evidence.git
+cd robot-evidence/eager-kr
+python -m pip install .
+python examples/hidden_loss.py
+python -m unittest discover -s tests -v</code></pre>
+<p>For graph conversion, install <code>python -m pip install '.[exchange]'</code> and run <code>python examples/exchange.py</code>.</p></div></div></section>
+<section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
+<p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover Studies 1–3, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
 <p><a href="https://github.com/kauroy1994/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/ANALYSIS.md">Formal definitions and proofs ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>
-<p class="krNote">The H2 comparisons use a fixed-base model and shared estimates. The public checks do not rerun MuJoCo, validate sensor independence, or establish hardware safety.</p></section><footer><div>A Knowledge Representation Framework for Secure and Robust Control and Recovery in Physical AI<br>Kaushik Roy and Ashraf Abdul-Muumin · Supported by MIND Lab, The University of Alabama</div><a href="#">Back to top ↑</a></footer></main>
+<p class="krNote">The Python checks above cover the combined bound and synthetic exchange examples. The full distributed replay requires private archives. The H2 comparisons use a fixed-base model and shared estimates. The public checks do not rerun MuJoCo, validate sensor independence, or establish hardware safety.</p></section><footer><div>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI<br>Kaushik Roy and Ashraf Abdul-Muumin · Supported by MIND Lab, The University of Alabama</div><a href="#">Back to top ↑</a></footer></main>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
 const presets=[...document.querySelectorAll('[data-mm]')];

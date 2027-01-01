@@ -1,0 +1,51 @@
+/* EAGER identity and interactive study panels */
+#introKR .introCopy{min-width:0}
+#introKR h1.egTitle{font-size:clamp(34px,3.2vw,48px)!important;line-height:1.1;letter-spacing:-.035em}
+#introKR h1.egTitle em{display:block;font:700 clamp(38px,4vw,55px)/1.04 system-ui;letter-spacing:-.035em;margin-bottom:10px}
+.egTitle u{text-decoration-color:#991938;text-underline-offset:.09em;text-decoration-thickness:.055em}
+.egPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:24px 0;align-items:start}
+.egPair>*{min-width:0}
+.egPair p:first-child,.egPair h3:first-child{margin-top:0}
+.eg label{font-size:15px;font-weight:600;display:inline-block;margin:6px 15px 6px 0}
+.eg select{max-width:100%;padding:10px;border:1px solid #b2bdbf;border-radius:8px;font:inherit;background:white;color:#182e39;min-height:44px}
+.eg label select{margin-left:6px}
+#egRule{width:100%;display:block}
+.eg .egNote,.eg figcaption,.egPanel p,.egDemo p{font-size:15px;line-height:1.5}
+.eg .egNote{color:#4a5961}
+.egPanel,.egDemo{margin:0;padding:clamp(15px,2.2vw,28px);border-radius:18px}
+.egPanel{border:1px solid #c9d5d3;background:white}
+.eg figcaption{font-weight:650;text-transform:none;letter-spacing:normal;color:#243744}
+.egBars>div{margin-top:13px}
+.egBars>div>div:first-child,#egRecords>div>div:not(.egStream){display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-variant-numeric:tabular-nums}
+.egRail{height:10px;border-radius:10px;background:#edf0ef;margin-top:6px;overflow:hidden}
+.egRail i{display:block;height:100%;background:#174c60;transition:width .45s ease}
+.egBars>div:last-child i{background:#007562}
+#egErrors>div:first-child i{background:#a01c40}
+#egErrors>div:last-child i{background:#a45d07}
+.egPanel p:last-child,.egDemo p:last-child{margin-bottom:0}
+.egDemo{background:#0f3040;color:#fff}
+.egDemo :is(p,h3,strong,pre,code){color:inherit}
+.egDemo button{border:1px solid #91adb7;color:#fff;background:transparent;min-height:44px;padding:9px 14px}
+.egDemo button:hover,.egDemo button[aria-pressed=true]{color:#0c3040;background:#a3efdb;border-color:#a3efdb}
+#egSteps,.egStream{display:flex;gap:7px;flex-wrap:wrap}
+#egRecords{gap:14px}
+#egRecords>div{background:#193f50;padding:18px;border-radius:12px}
+#egRecords strong{color:#a3efdb}
+#egRecords h3{font-size:25px}
+.egStream{margin:16px 0}
+.egStream span{font:600 15px monospace;border-radius:5px;background:#f5faf8;color:#123843;padding:8px 11px}
+.egStream span:nth-child(2){animation-delay:.07s}
+.egStream span:nth-child(3){animation-delay:.14s}
+@keyframes egArrival{from{opacity:.3;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.egStream span{animation:egArrival .32s ease backwards}}
+@media(prefers-reduced-motion:reduce){.egRail i{transition:none}}
+.egRoute{overflow:auto}
+.egRoute table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.egRoute caption{text-align:left;margin:12px 0}
+.egRoute :is(th,td){padding:9px 6px;text-align:right;border-bottom:1px solid #d8dfdb}
+.egRoute :is(th,td):first-child{text-align:left}
+.egDemo #egCmd{white-space:pre-wrap;overflow-wrap:anywhere;background:#082331;padding:15px;border-radius:9px;font:14px/1.65 monospace;color:#adf4e0}
+.egDemo code{overflow-wrap:anywhere;background:transparent;font-size:14px}
+.eg :focus-visible{outline:3px solid #d17f21;outline-offset:3px}
+@media(max-width:780px){.egPair{grid-template-columns:1fr}#egSteps button{font-size:14px;padding:8px 10px}.egRoute table{font-size:13px}.egRoute :is(th,td){padding:8px 3px}}
+@media(max-width:420px){#introKR h1.egTitle{font-size:30px!important}#egRecords>div{padding:13px}#egSteps{display:grid;grid-template-columns:1fr 1fr;width:100%}#egSteps button:first-child{grid-column:1/-1}}
