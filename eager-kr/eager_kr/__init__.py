@@ -8,7 +8,13 @@ from .policy import Receiver, ReviewPolicy
 
 from .simple import Eager
 
+from .studio import (
+    Authorization, Inspection, Observation, ObservationGraph, Procedure, Request, Rule, Scenario,
+)
+
 __all__ = [
+    "Authorization", "Inspection", "Observation", "ObservationGraph",
+    "Procedure", "Request", "Rule", "Scenario",
     "Eager",
     "Authority",
     "Binding",
@@ -23,4 +29,4 @@ __all__ = [
     "Summary",
     "summarize",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

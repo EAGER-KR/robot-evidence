@@ -43,6 +43,15 @@ class Eager:
             raise ValueError("Choose a configured operation or recovery")
         return self._bindings[operation]
 
+    @property
+    def graph(self):
+        """Snapshot of all symbolic reports and both operation names."""
+        return self._receiver.graph
+
+    @property
+    def authorizations(self):
+        return tuple(sorted(self._authority.approvals))
+
     def authorize(self, operation):
         """Approve only this binding for the configured proposer."""
         self._authority.grant(self._binding(operation))

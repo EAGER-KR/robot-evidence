@@ -24,7 +24,7 @@ class ReviewContext:
     grant_present: bool | None
     current: bool
     controller: bool | None
-    policy_version: str = "eager-kr/0.2.0"
+    policy_version: str = "eager-kr/0.3.0"
 
 
 @dataclass(frozen=True)

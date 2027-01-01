@@ -2,6 +2,12 @@
 
 [Quickstart](../README.md) · [API](API.md) · [Exchange](EXCHANGE.md)
 
+## Version 0.3.0 interface checks
+
+Run `python -m unittest discover -s tests -v` from eager-kr with Node 18+ available. The suite runs ten course examples and solutions, checks graph exchange, local replay, measured disputes, permission scope and compares the browser evaluator with Python over 1,729 snapshots. The grid has nine sign pairs, two grant states, two freshness flags, three controller inputs, two requests and eight delivery prefixes, plus one measured seal review. It exercises an exported Python script. This finite regression check does not establish equivalence for all inputs or assess usability with independent participants.
+
+Rebuild the tutorials from a checkout with an installed package using `python validation/course.py`. The build writes the lesson page, notebook and first example. Each exercise runs in its lesson's namespace in a temporary directory.
+
 ## Version 0.2.0 diagnostics
 
 Run `python examples/start.py` for the first decision. The tests also cover custom tools, conflict, revocation, controller veto and post-selection substitution. The Study 4 verifier reconstructs 48 distinct pairs from 588 deliveries and tests whether one additional observation separates each pair. The substitution diagnostic uses the published state counts and the replay rule. It does not rerun MuJoCo or alter archived decisions.

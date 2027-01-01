@@ -1,57 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first review · EAGER for Python</title>
-<style>
-*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#fbfcfa;color:#122e34;font:17px/1.64 system-ui,sans-serif}header{position:sticky;top:0;background:#fbfcfaf7;border-bottom:1px solid #d8e2df;z-index:2}header div,main{width:min(1120px,92%);margin:auto}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{padding:16px 0}a{color:#00685f;text-underline-offset:4px}header a,aside a{text-decoration:none}a:hover{text-decoration:underline}.brand{font-size:21px;font-weight:800;color:#112f36;letter-spacing:-.04em}small,.eyebrow{color:#00685f;font:700 12px/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase}main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6%;padding:48px 0 100px}aside{align-self:start;position:sticky;top:112px}aside a{display:block;padding:7px 0;font-size:15px}article{min-width:0}h1,h2,h3{line-height:1.14;letter-spacing:-.036em}h1{font-size:clamp(36px,5vw,60px);margin:12px 0}h2{font-size:29px;margin:0 0 15px}h3{font-size:21px}section{border-top:1px solid #d5e1dc;padding:30px 0 18px;margin-top:30px}p{max-width:74ch}pre{background:#112e35;color:#ecfff7;border-radius:14px;overflow:auto;font:14px/1.65 ui-monospace,Consolas,monospace;padding:20px;margin:10px 0 16px}code{font-size:.91em}button{cursor:pointer;font:inherit;font-size:14px;font-weight:650;background:white;border:1px solid #91b7ad;border-radius:8px;padding:8px 13px;color:#075e55}button[aria-pressed=true],button:hover{background:#06695d;color:white}.lab{background:#e8f3ee;padding:clamp(16px,3vw,28px);border-radius:18px}.steps{display:flex;flex-wrap:wrap;gap:7px}.status{display:flex;align-items:center;gap:22px;margin-top:18px}.number{font-size:46px;font-weight:650;letter-spacing:-.06em}.status strong{font-size:22px}#reason{margin:4px 0 0}.muted{color:#465f5d;font-size:15px}dt{font-weight:700;margin-top:16px}dd{margin:2px 0}li{padding-bottom:9px}details{margin:12px 0}summary{cursor:pointer;font-weight:650}footer{border-top:1px solid #c4d8d2;padding-top:22px;font-size:15px}button:focus-visible,a:focus-visible{outline:3px solid #db8c29;outline-offset:3px}@media(max-width:760px){main{display:block;padding-top:20px}aside{position:static;display:flex;gap:4px 15px;flex-wrap:wrap;margin-bottom:28px}aside small{display:none}aside a{padding:0;font-size:14px}.status{gap:14px}body{font-size:16px}pre{font-size:12px;padding:14px}header div{font-size:14px}.brand{font-size:18px}}
-</style></head><body>
-<header><div><a class="brand" href="./">EAGER <small> / Python</small></a><a href="./#lab">Evidence lab</a><a href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">GitHub ↗</a></div></header>
-<main><aside aria-label="On this page"><small>Getting started</small><a href="#try">First decision</a><a href="#install">Installation</a><a href="#code">Python example</a><a href="#adapt">Your application</a><a href="#results">Read a decision</a><a href="#fix">Troubleshooting</a><a href="#advanced">Advanced use</a></aside>
-<article><div class="eyebrow">Guide 01 &nbsp; / &nbsp; Version 0.2.0</div><h1>Your first evidence review</h1>
-<p>A supervisor can request an inspection when two distinct pressure measurements exceed a limit. The gauge sends one reading twice. Select each report to see when the evidence becomes sufficient.</p>
-<div class="lab" id="try"><div class="steps"><button aria-pressed="true" data-step="0">1 · First reading</button><button aria-pressed="false" data-step="1">2 · Repeated reading</button><button aria-pressed="false" data-step="2">3 · New reading</button></div>
-<div aria-live="polite"><div class="status"><span class="number" id="n">1/2</span><div><small>Distinct observations</small><br><strong id="state">Hold</strong></div></div><p id="reason">Report r1 describes sample 1. One more distinct observation is required.</p></div></div>
-<p class="muted">This interactive illustration follows the Python example. A controller must still check any eligible request. EAGER issues no equipment commands.</p>
-<section id="install"><h2>Install the library</h2><p>Use Git and Python 3.10 or later in a terminal. The core has no third-party runtime dependencies. Install from the project checkout.</p>
-<div class="row"><small>Terminal</small><button data-copy="commands">Copy commands</button></div><pre id="commands">git clone https://github.com/EAGER-KR/robot-evidence.git
-cd robot-evidence/eager-kr
-python -m pip install .
-python examples/start.py</pre><p>Expect two holds and then a referral. The count stays at one for the repeated reading.</p>
-<pre>hold 1 insufficient distinct acquisitions
-hold 1 insufficient distinct acquisitions
-review 2 review</pre></section>
-<section id="code"><h2>Follow the decision in Python</h2><p>The <code>report_id</code> identifies a message. The <code>observation_id</code> identifies the measurement. Use the same observation ID whenever another message describes the original reading.</p>
-<div class="row"><small>examples/start.py</small><button data-copy="sample">Copy Python</button></div><pre id="sample">from eager_kr import Eager
-
-job = Eager(
-    attempt="run-7", version="v1", assumption="pressure within limit",
-    operation="resume", recovery="inspect", reporter="gauge",
-    model="pressure-v1", proposer="supervisor", min_observations=2,
-)
-job.authorize("inspect")
-
-
-def show():
-    result = job.evaluate("inspect", current=True)
-    print(result.status, len(result.supporting_evidence), result.explanation)
-
-
-job.observe(report_id="r1", observation_id="sample-1", verdict="violate")
-show()
-job.observe(report_id="r2", observation_id="sample-1", verdict="violate")
-show()
-job.observe(report_id="r3", observation_id="sample-2", verdict="violate")
-show()</pre>
-<p>The third line of output means the evidence and local permissions allow controller review. The controller has yet to supply a decision.</p></section>
-<section id="adapt"><h2>Adapt it to your application</h2><ol><li>Define one attempt, procedure version and assumption. Start a new instance for a new attempt.</li><li>Name the planned operation and the fallback. Approve each permitted action explicitly with <code>authorize</code>. Use <code>revoke</code> to withdraw approval.</li><li>Identify a trusted reporter, assessment model and proposer. Authenticate inputs and confirm their scope externally. The interface assigns these names to every incoming report.</li><li>Supply <code>support</code> for the planned action, <code>violate</code> for the fallback, or <code>unknown</code> when the observation is inconclusive. Evaluate the requested operation with the actual freshness and controller inputs.</li></ol>
-<p><a href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr#industrial-inspection">Try the industrial seal inspection example ↗</a></p></section>
-<section id="results"><h2>Read a decision</h2><dl><dt>hold</dt><dd>Check the evidence, freshness, procedure and permissions. Inspect <code>result.reasons</code> and <code>result.rejected_reports</code>.</dd><dt>review</dt><dd>Ask the controller to assess this exact operation.</dd><dt>veto</dt><dd>The controller rejected the request. Keep the operation on hold.</dd><dt>clear</dt><dd>The supplied checks passed for this snapshot. Recheck current evidence and grants at use time.</dd></dl></section>
-<section id="fix"><h2>Troubleshooting</h2><details open><summary>Why does my count stay at one?</summary><p>Compare observation IDs and inspect rejected reports. A fresh report about the original sample adds no corroboration.</p></details><details><summary>Why did agreement fail to resolve a conflict?</summary><p>A valid contrary assessment blocks admission under this policy. Additional agreement cannot remove it. Preserve the contradictory reports for investigation.</p></details><details><summary>Why is an operation unbound?</summary><p>Check that the verdict selects the requested branch. The advanced interface also requires matching tool names in each graph.</p></details><details><summary>Why does my import fail?</summary><p>Use the same interpreter for installation and execution. Import <code>eager_kr</code> with an underscore.</p></details></section>
-<section id="advanced"><h2>Multiple reporters and joint operations</h2><p>Switch to <code>Receiver</code> for multiple sources, shared reports across attempts or joint decisions. Keep the raw records until disputed identifiers have been resolved. Never relabel a peer's data as a local observation.</p>
-<p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/API.md">Receiver reference ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Graph exchange ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Reproduce the studies ↗</a></p></section>
-<footer><a href="./">EAGER research overview</a> &nbsp; / &nbsp; <a href="./#materials">Research materials</a> &nbsp; / &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/RELEASES.md">Version history</a></footer></article></main>
-<script>
-const byId=id=>document.getElementById(id);
-const labels=[byId('reason').textContent,'Report r2 repeats sample 1. Two messages still describe just one measurement.','Report r3 describes sample 2. The inspection now qualifies for a separate controller check.'];
-const steps=[...document.querySelectorAll('[data-step]')];
-steps.forEach((b,i)=>b.onclick=()=>{steps.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));byId('n').textContent=i===2?'2/2':'1/2';byId('state').textContent=i===2?'Eligible for review':'Hold';byId('reason').textContent=labels[i]});
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const text=byId(b.dataset.copy);try{await navigator.clipboard.writeText(text.textContent);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(text);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent='Selected'}});
-</script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EAGER Playground · Evidence and Authority Graphs</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="review.js"></script><script defer src="studio.js"></script></head>
+<body>
+<a class="skip" href="#work">Skip to the playground</a>
+<nav><a class="logo" href="./">◈ EAGER</a><a href="./">Research</a><a aria-current="page" href="guide.html">Playground</a><a href="learn.html">Learn Python</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
+<main id="work">
+<header><div><small>Interactive guide &nbsp; / &nbsp; 0.3.0</small><h1>Trace a decision</h1>
+<p>Follow a measurement through the evidence graph. Change the request or its local permission and see which checks change.</p></div>
+<div class="actions"><a class="button" href="learn.html#install">Install Python</a><a class="button primary" href="learn.html">10 tutorials →</a></div></header>
+<noscript>The playground needs JavaScript. The Python tutorials work without it.</noscript>
+<div class="bar" id="try"><label>Scenario<select id="preset"><option>Pressure inspection</option><option>Seal inspection</option><option>Warehouse inventory</option><option>Cold chain</option><option>New scenario</option></select></label>
+<button id="reset">Reset example</button><button id="open">Import JSON</button><input type="file" hidden id="load" accept=".json">
+<a href="learn.html#lesson-7">Joint robot motion ↗</a></div>
+<p id="intro"></p>
+<p id="error" role="alert" tabindex="-1" hidden></p>
+<section class="workspace">
+<div class="card graph">
+<div class="row"><h2>Evidence graph</h2><span class="tag" id="scope"></span></div>
+<p id="rule"></p>
+<div class="timeline"><button id="prev" aria-label="Previous delivery">←</button>
+<label for="time" id="step"></label><input type="range" id="time" min="0" step="1"><button class="primary" id="next">Next delivery →</button><button id="all">All</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Evidence graph. Select a row or use the delivery table below."><div id="diagram"></div></div>
+<div id="insight" aria-live="polite"></div>
+<p class="note">Select a path for its effect. Step through deliveries with the same local settings. Only visible deliveries enter the review and exported files.</p>
+</div>
+<aside class="card dark" id="results"><small>Local review</small>
+<div aria-live="polite" aria-atomic="true"><h2 id="status"></h2><p id="why"></p></div>
+<dl id="checks"></dl>
+<div class="two"><label>Request<select id="request"></select></label>
+<label>Controller<select id="controller"><option value="null">Pending</option><option value="false">Refuse</option><option value="true">Pass</option></select></label></div>
+<label class="check"><input type="checkbox" id="current"> Readings are current</label>
+<fieldset><legend id="grantTitle">Local authorizations</legend>
+<label class="check"><input id="grant0" type="checkbox"><span id="label0"></span></label>
+<label class="check"><input id="grant1" type="checkbox"><span id="label1"></span></label></fieldset>
+<p class="note">Simulated inputs only. No authentication, sensor access or actuation. A changed grant never changes the evidence.</p>
+</aside></section>
+<details class="card" id="adapt"><summary>Configure procedure, sources and policy</summary>
+<p>Use stable IDs without spaces. An assumption names the condition tested. Support favors the planned operation and violation favors recovery. Applying a new specification starts empty and clears permissions.</p>
+<form id="setup"><div class="fields">
+<label>Attempt ID<input name="attempt" required></label><label>Version<input name="version" required></label>
+<label>Assumption ID<input name="assumption" required></label><label>Model ID<input name="model" required></label>
+<label>Planned operation<input name="operation" required></label><label>Recovery<input name="recovery" required></label>
+<label>Permitted sources, comma separated<input name="sources" required></label><label>Proposer<input name="proposer" required></label>
+<label>Minimum distinct acquisitions<input type="number" min="1" name="minimum" required></label>
+<label>Metric ID (blank for symbolic)<input name="metric"></label><label>Comparison<select name="operator"><option>&lt;=</option><option>&lt;</option><option>&gt;=</option><option>&gt;</option></select></label>
+<label>Limit<input name="limit" type="number" step="any"></label><label>Unit ID<input name="unit"></label>
+</div><button class="primary">Start empty with these settings</button></form></details>
+<section class="card"><div class="row"><h2>Observations and reports</h2><button id="add">+ Add observation</button></div>
+<p>A report is one assertion. Its acquisition ID identifies the underlying observation. Select <b>Copy</b> to make a new report about the same acquisition. Editing a row rebuilds the simulation.</p>
+<form id="edit" hidden><h3 id="editing"></h3><div class="fields">
+<label>Report ID<input name="report" required></label><label>Acquisition ID<input name="acquisition" required></label>
+<label>Source<input name="source" required></label><label>Input<select id="kind" name="kind"><option value="number">Measurement</option><option>support</option><option>violate</option><option>unknown</option></select></label>
+<label id="measure">Value <span id="unit"></span><input type="number" step="any" name="value"></label></div>
+<button class="primary">Save observation</button> <button type="button" id="cancel">Cancel</button></form>
+<div class="scroll" tabindex="0" role="region" aria-label="Delivery data"><table><thead><tr><th>Report</th><th>Source</th><th>Acquisition</th><th>Input</th><th>Verdict</th><th>Contribution</th><th>Actions</th></tr></thead><tbody id="records"></tbody></table></div></section>
+<section class="card" id="code"><h2>Inspect and export</h2>
+<p>Run the Python file in an empty folder with EAGER 0.3.0 installed. It recomputes this decision and writes three files. Import an evidence file to start with no grants or a private file to replay its simulated local settings.</p>
+<div class="actions" id="formats"></div><p id="help"></p>
+<div class="bar"><button class="primary" id="download">Download</button><button id="copy">Copy text</button><span id="message" role="status"></span></div><pre id="out" tabindex="0"></pre>
+<p class="note">Files stay in this browser until you download or copy them. Evidence may contain sensitive observations. Keep the review, diagram and Python script private.</p></section>
+<section id="fix"><h2>Where to go next</h2><div class="actions"><a href="learn.html#lesson-9">Diagnose a hold</a><a href="learn.html#lesson-8">Exchange evidence</a><a id="advanced" href="learn.html#lesson-10">Design your own scenario</a></div></section>
+</main><footer>University of Alabama · MIND Lab &nbsp; / &nbsp; Illustrative scenarios · Research software</footer>
+</body></html>

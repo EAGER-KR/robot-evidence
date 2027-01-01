@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn EAGER · Ten Python tutorials</title><link rel="stylesheet" href="studio.css">
+<style>article svg{width:100%;min-width:700px;height:auto}article pre{white-space:pre-wrap;overflow-wrap:anywhere}article pre[id]{white-space:pre}article .scroll{margin:18px 0}</style></head>
+<body><a class="skip" href="#install">Skip to installation</a>
+<nav><a class="logo" href="./">◈ EAGER</a><a href="./">Research</a><a href="guide.html">Playground</a><a href="learn.html" aria-current="page">Learn Python</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
+<main><header><div><small>Python 3.10+ &nbsp; / &nbsp; EAGER 0.3.0</small><h1>From observation to decision</h1><p>Predict each result before running the example. Compare your output with the graph and test your understanding by changing one input.</p></div><div class="actions"><a class="button primary" href="guide.html">Open playground</a><a class="button" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/course.ipynb">Jupyter notebook ↗</a></div></header>
+<div class="course"><aside aria-label="Course index"><a href="#install">Getting started</a>{{nav}}
+<a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Data formats &amp; API ↗</a></aside>
+<div style="min-width:0"><article id="install" class="card"><h2>Run your first review</h2>
+<p>Use Git and Python 3.10 or later. In a terminal, run the commands below in a new folder. The package uses the standard library at runtime. Installation may fetch build tools. No API key or hardware is needed.</p>
+<button data-copy="installcode">Copy commands</button>
+<pre id="installcode" tabindex="0">git clone https://github.com/EAGER-KR/robot-evidence.git
+cd robot-evidence
+python -m venv .venv</pre>
+<p>Activate with <code>source .venv/bin/activate</code> on macOS or Linux, or <code>.venv\Scripts\Activate.ps1</code> in Windows PowerShell. Then run</p>
+<button data-copy="install2">Copy commands</button>
+<pre id="install2" tabindex="0">python -m pip install ./eager-kr
+python -c "import eager_kr; print(eager_kr.__version__)"
+mkdir practice
+cd practice
+python ../eager-kr/examples/inspect_line.py</pre>
+<p>Expect 0.3.0, a grant, two holds and a review. Open review.svg. In the <a href="guide.html">playground</a>, import private.json to reproduce the final decision. Use a fresh working folder because examples replace files with matching names.</p>
+<p>Each lesson is independent. Download its script and run <code>python lesson-1.py</code> in the same environment, changing the number as needed. Alternatively open <code>eager-kr/docs/course.ipynb</code> in a Jupyter kernel with the package installed.</p>
+<h3>What you supply</h3><p>Name one attempt and one versioned assumption. Choose a planned operation and a recovery. Identify trusted sources and a proposer. Supply measurements with units or symbolic assertions. Set local grants and supply freshness and controller results separately.</p>
+<h3>What you receive</h3><p>An inspectable record of every delivery, the distinct acquisitions on each side, the applicable operation, the local checks and a decision. A hold prevents referral. Review awaits the controller. Veto and clear record its supplied response. Nothing executes.</p>
+<p class="note">These synthetic examples illustrate mechanics. They supply no operating limits for real equipment. Authenticate reports and enforce permissions externally.</p></article>
+{{lessons}}</div></div></main>
+<footer>University of Alabama · MIND Lab &nbsp; / &nbsp; <a href="#install">Back to installation</a></footer>
+<script>
+document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+  const {copy,file,svg}=b.dataset;
+  const el=document.getElementById(copy||file||svg);
+  if(copy){
+    try{await navigator.clipboard.writeText(el.textContent);b.textContent="Copied"}
+    catch{b.textContent="Select the text below to copy"}
+    return;
+  }
+  const a=document.createElement("a");
+  const data=svg?new XMLSerializer().serializeToString(el.querySelector("svg")):el.textContent;
+  a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));
+  a.download="lesson-"+(file||svg).slice(1)+(svg?".svg":".py");a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+});
+</script></body></html>

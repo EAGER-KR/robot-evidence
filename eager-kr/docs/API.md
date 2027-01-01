@@ -4,7 +4,7 @@
 
 ## Choose an interface
 
-Start with [Eager and the worked examples](../README.md#first-review) for one trusted reporter, model, procedure, attempt and proposer. It creates a scalar Receiver with no grants, derives the planned and recovery tool names, and returns a standard Decision. Use `authorize(operation)` and `revoke(operation)` for exact local grants, `observe(report_id=..., observation_id=..., verdict=...)` for scoped input, and `evaluate(operation, current=..., controller=None)` for review. The first two IDs name the assertion and its underlying observation respectively.
+Start with [Scenario and inspectable graphs](STUDIO.md) for new scalar applications. Use the older Eager adapter for one trusted reporter, model, procedure, attempt and proposer. It creates a scalar Receiver with no grants, derives the planned and recovery tool names, and returns a standard Decision. Use `authorize(operation)` and `revoke(operation)` for exact local grants, `observe(report_id=..., observation_id=..., verdict=...)` for scoped input, and `evaluate(operation, current=..., controller=None)` for review. The first two IDs name the assertion and its underlying observation respectively.
 
 Use the lower-level Receiver below to validate reports across scopes or sources and for component or joint queries. Preserve the original metadata on every report.
 
