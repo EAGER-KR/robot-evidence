@@ -520,7 +520,7 @@ header small span{display:block;color:#526675;margin-top:2px}
 </div></div>
 <a href="#pilot">H2 pilot</a>
 </div>
-<a class="repo" href="https://github.com/EAGER-KR/robot-evidence"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="4" r="2.3"/><circle cx="15" cy="5" r="2.3"/><circle cx="5" cy="16" r="2.3"/><path d="M5 6.3v7.4M15 7.3C15 13 5 9 5 14"/></svg>GitHub <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<a class="repo" href="https://github.com/kauroy1994/robot-evidence"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="4" r="2.3"/><circle cx="15" cy="5" r="2.3"/><circle cx="5" cy="16" r="2.3"/><path d="M5 6.3v7.4M15 7.3C15 13 5 9 5 14"/></svg>GitHub <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
 </div></nav>
 <script>
 (()=>{
@@ -699,7 +699,7 @@ tabs('agents',[['MCP inspection','The harness calls an inspection tool through t
 <p class="formulaKR">N<sub>±</sub> = 4 + ∑<sub>σ ∈ {+,−}</sub> ∑<sub>i = 1…k<sub>σ</sub>−1</sub> C(n,i)</p>
 <p>C(n,i) counts subsets of size i among n possible acquisitions. The formula assumes stable validation, independently queryable branches, attainable subsets, and arbitrary overlapping additions in one scope. A controller still checks physical feasibility. Audit records and the ID dictionary are separate. The toggles edit hypothetical inputs. Retracting evidence from an already compressed state is outside the guarantee.</p></details>
 <div class="verifyKR"><div><small>Independent finite check</small><p id="jointCheck" aria-live="polite">For every threshold pair, compare 256 histories under 256 additions. Each row of the matrix corresponds to one continuation threshold.</p></div><button id="jointRun">Run all 1,048,576 checks</button></div>
-<p class="krNote">The check compares full future decision vectors with compressed states in both directions. <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/joint.js">Inspect the algorithm ↗</a></p>
+<p class="krNote">The check compares full future decision vectors with compressed states in both directions. <a href="https://github.com/kauroy1994/robot-evidence/blob/main/joint.js">Inspect the algorithm ↗</a></p>
 </section>
 <script src="explorer.js?v=joint1"></script>
 <script>
@@ -751,7 +751,7 @@ at('kEdge').onclick=()=>{at('km').value=+at('kb').value*(+at('kt').value-1)+1;bo
 <figure class="egPanel" aria-live="polite"><figcaption>Minimum distinguishable states</figcaption>
 <div class="egBars" id="egCounts"></div><p id="egDelta"></p></figure>
 </div>
-<a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md#alignment-and-joint-selection">Read the argument ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/validation/theory.py">Inspect the CPU check ↗</a>
+<a href="https://github.com/kauroy1994/robot-evidence/blob/main/ANALYSIS.md#alignment-and-joint-selection">Read the argument ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/validation/theory.py">Inspect the CPU check ↗</a>
 </section>
 <section id="study1"><small>Study 1 &nbsp; / &nbsp; Context and clearance</small><h2>Can a veto recover missing context?</h2>
 <p>Filling missing fields with expected values led to 768 false reviews. The controller blocked half, leaving 384 incorrect clearances. The controller bit independently allows half of all cases by construction. Compare how five receivers handle the same 14,336 synthetic requests, of which 256 qualify for review.</p>
@@ -942,10 +942,10 @@ q('Case').onchange=()=>{q('Rule').value=({duplicate:'count_reports',replay:'igno
 <small>Python library &nbsp; / &nbsp; Research prototype 0.1.1</small>
 <h2>Run EAGER on your own evidence</h2>
 <div class="egPair"><div><p>Install <code>eager-kr</code> from the repository with Python 3.10 or newer. The core uses only the standard library. The receiver records which acquisitions count, why reports were excluded and whether local authority permits review. The controller supplies a separate decision.</p>
-<p class="egNote">The paper evaluated <a href="https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4.</p><div class="krButtons"><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/API.md">API guide ↗</a></div>
-<p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Exchange profiles ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Validation record ↗</a></p></div>
+<p class="egNote">The paper evaluated <a href="https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4.</p><div class="krButtons"><a class="btn" href="https://github.com/kauroy1994/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/API.md">API guide ↗</a></div>
+<p><a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Exchange profiles ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Validation record ↗</a></p></div>
 <div class="egDemo"><div class="row"><strong>Reproduce the two holds</strong><button type="button" id="egCopy" aria-live="polite">Copy</button></div>
-<pre id="egCmd"><code>git clone https://github.com/EAGER-KR/robot-evidence.git
+<pre id="egCmd"><code>git clone https://github.com/kauroy1994/robot-evidence.git
 cd robot-evidence/eager-kr
 python -m pip install .
 python examples/hidden_loss.py
@@ -953,8 +953,8 @@ python -m unittest discover -s tests -v</code></pre>
 <p>For graph conversion, install <code>python -m pip install '.[exchange]'</code> and run <code>python examples/exchange.py</code>.</p></div></div></section>
 <section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
 <p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover Studies 1–3, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
-<p><a href="https://github.com/EAGER-KR/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md">Formal definitions and proofs ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>
-<p class="krNote">The Python checks above cover the combined bound and synthetic exchange examples. <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md#synthetic-graph-exchange">Reproduce the synthetic exchange results</a> with <code>python validation/study4.py</code> after installing the exchange extra. The original timing and per-trajectory H2 replay use private archives. The H2 comparisons use a fixed-base model and shared estimates. The public checks do not rerun MuJoCo, validate sensor independence, or establish hardware safety.</p><h3>Paper and software citation</h3><p>Kaushik Roy and Ashraf Abdul-Muumin. <em>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI.</em> Research manuscript, The University of Alabama.</p><p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/CITATION.cff">Software citation ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/validation/study4.py">Study 4 verifier ↗</a></p></section><footer><div>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI<br>Kaushik Roy and Ashraf Abdul-Muumin · Supported by MIND Lab, The University of Alabama</div><a href="#">Back to top ↑</a></footer></main>
+<p><a href="https://github.com/kauroy1994/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/ANALYSIS.md">Formal definitions and proofs ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>
+<p class="krNote">The Python checks above cover the combined bound and synthetic exchange examples. <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md#synthetic-graph-exchange">Reproduce the synthetic exchange results</a> with <code>python validation/study4.py</code> after installing the exchange extra. The original timing and per-trajectory H2 replay use private archives. The H2 comparisons use a fixed-base model and shared estimates. The public checks do not rerun MuJoCo, validate sensor independence, or establish hardware safety.</p><h3>Paper and software citation</h3><p>Kaushik Roy and Ashraf Abdul-Muumin. <em>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI.</em> Research manuscript, The University of Alabama.</p><p><a href="https://github.com/kauroy1994/robot-evidence/blob/main/CITATION.cff">Software citation ↗</a> &nbsp; · &nbsp; <a href="https://github.com/kauroy1994/robot-evidence/blob/main/eager-kr/validation/study4.py">Study 4 verifier ↗</a></p></section><footer><div>EAGER: Evidence and Authority Graphs for Execution Review in Physical AI<br>Kaushik Roy and Ashraf Abdul-Muumin · Supported by MIND Lab, The University of Alabama</div><a href="#">Back to top ↑</a></footer></main>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
 const presets=[...document.querySelectorAll('[data-mm]')];

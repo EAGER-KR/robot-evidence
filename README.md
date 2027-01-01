@@ -2,14 +2,14 @@
 
 **Kaushik Roy and Ashraf Abdul-Muumin** · MIND Lab, The University of Alabama
 
-[Interactive companion](https://eager-kr.github.io/robot-evidence/) · [Framework](https://eager-kr.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://eager-kr.github.io/robot-evidence/#exchange) · [Joint state explorer](https://eager-kr.github.io/robot-evidence/#joint) · [Experiments](https://eager-kr.github.io/robot-evidence/#study1) · [Unitree H2](https://eager-kr.github.io/robot-evidence/#pilot)
+[Interactive companion](https://kauroy1994.github.io/robot-evidence/) · [Framework](https://kauroy1994.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://kauroy1994.github.io/robot-evidence/#exchange) · [Joint state explorer](https://kauroy1994.github.io/robot-evidence/#joint) · [Experiments](https://kauroy1994.github.io/robot-evidence/#study1) · [Unitree H2](https://kauroy1994.github.io/robot-evidence/#pilot)
 
 ## Try EAGER
 
 EAGER checks whether the reports delivered to a receiver justify an operation under its procedure and local grants. The controller retains a separate veto. The preliminary Python implementation issues no motor commands.
 
 ```bash
-git clone https://github.com/EAGER-KR/robot-evidence.git
+git clone https://github.com/kauroy1994/robot-evidence.git
 cd robot-evidence/eager-kr
 python -m pip install .
 python examples/review.py
@@ -21,7 +21,7 @@ Use Python 3.10 or newer. The core has no runtime dependencies. For N-Triples, J
 
 [Quickstart](eager-kr/README.md) · [API](eager-kr/docs/API.md) · [Exchange profiles](eager-kr/docs/EXCHANGE.md) · [Validation record](eager-kr/docs/VALIDATION.md)
 
-The manuscript uses [version 0.1.0](https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). Version 0.1.1 adds a local snapshot of the checks for each request and a synthetic exchange verifier. See the [reproduction map](#reproduction-map) and [citation metadata](CITATION.cff).
+The manuscript uses [version 0.1.0](https://github.com/kauroy1994/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr). Version 0.1.1 adds a local snapshot of the checks for each request and a synthetic exchange verifier. See the [reproduction map](#reproduction-map) and [citation metadata](CITATION.cff).
 
 ## Research problem
 
@@ -68,19 +68,19 @@ node verify.cjs
 
 | Paper result | Reproduction and interpretation |
 |---|---|
-| Figure 1 and reader Table 1 | [Framework](https://eager-kr.github.io/robot-evidence/#control) and [formats](https://eager-kr.github.io/robot-evidence/#views). Conceptual mappings, not tests of deployed protocols. |
-| Figures 2–4 | Insertion schematic, [graph views](https://eager-kr.github.io/robot-evidence/#views) and [evidence lab](https://eager-kr.github.io/robot-evidence/#lab) in index.html. |
-| Figures 5–6 and the single-branch bound | [History comparisons](https://eager-kr.github.io/robot-evidence/#preservation) and [verify.cjs](verify.cjs) compare future-answer vectors with exact summary states for all thresholds 1–6 on six IDs. |
-| Two-branch bound | [joint.js](joint.js) enumerates both signs, all 16 threshold pairs and all 256 × 256 history–addition pairs per setting. [Run it in the browser](https://eager-kr.github.io/robot-evidence/#joint). |
+| Figure 1 and reader Table 1 | [Framework](https://kauroy1994.github.io/robot-evidence/#control) and [formats](https://kauroy1994.github.io/robot-evidence/#views). Conceptual mappings, not tests of deployed protocols. |
+| Figures 2–4 | Insertion schematic, [graph views](https://kauroy1994.github.io/robot-evidence/#views) and [evidence lab](https://kauroy1994.github.io/robot-evidence/#lab) in index.html. |
+| Figures 5–6 and the single-branch bound | [History comparisons](https://kauroy1994.github.io/robot-evidence/#preservation) and [verify.cjs](verify.cjs) compare future-answer vectors with exact summary states for all thresholds 1–6 on six IDs. |
+| Two-branch bound | [joint.js](joint.js) enumerates both signs, all 16 threshold pairs and all 256 × 256 history–addition pairs per setting. [Run it in the browser](https://kauroy1994.github.io/robot-evidence/#joint). |
 | Table 2 · reader 3 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
 | Table 3 · reader 4, 13 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
 | Table 4 · reader 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
 | Theorem 1 · Combined queries | [Proof outline](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
-| Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://eager-kr.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. [Download the 576 aggregate rows](study4.csv) shared across routes. Original timing and archived H2 replay remain separate. |
+| Table 1 · reader 2, 18–19 · Study 4 | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). [Generate the synthetic grid](eager-kr/docs/VALIDATION.md#synthetic-graph-exchange) without private archives. [Download the 576 aggregate rows](study4.csv) shared across routes. Original timing and archived H2 replay remain separate. |
 | Reader Appendix G | [Python implementation](eager-kr/), [tested examples](eager-kr/examples/) and [validation scope](eager-kr/docs/VALIDATION.md). |
-| Tables 5–6 · reader 7–8 · H2 | [Intervention explorer](https://eager-kr.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
+| Tables 5–6 · reader 7–8 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
 | Reader Appendix D · slot alphabet | [enumeration.js](enumeration.js) defines seven slot states, copy flags and local checks. Empty-slot masks remain distinct assignments. |
-| Reader Appendix E · policy, controller and contact tables | The replay uses six policies on six report conditions. See [scoring and paired inference](ANALYSIS.md#simulation-and-replay). [Matrix](https://eager-kr.github.io/robot-evidence/#matrix) and [refresh sensitivity](https://eager-kr.github.io/robot-evidence/#refresh) display the aggregate findings. |
+| Reader Appendix E · policy, controller and contact tables | The replay uses six policies on six report conditions. See [scoring and paired inference](ANALYSIS.md#simulation-and-replay). [Matrix](https://kauroy1994.github.io/robot-evidence/#matrix) and [refresh sensitivity](https://kauroy1994.github.io/robot-evidence/#refresh) display the aggregate findings. |
 
 For the public Python checks, run these commands from the repository root in a fresh Python 3.12 environment. The output filename must be unused.
 
