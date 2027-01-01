@@ -2,7 +2,7 @@
 
 [Quickstart](../README.md) · [API](API.md) · [Validation](VALIDATION.md)
 
-For general scalar applications use [ObservationGraph JSON](STUDIO.md#file-formats-and-replay) and the [warehouse tutorial](https://eager-kr.github.io/robot-evidence/learn.html#lesson-8). The symbolic research profiles below omit raw measurements and local review data.
+For general scalar applications use [ObservationGraph JSON](STUDIO.md#file-formats-and-replay) and the [warehouse example in notebook section 8](course.ipynb). The symbolic research profiles below omit raw measurements and local review data.
 
 ## Choose what to preserve
 

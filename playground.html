@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EAGER Playground · Evidence and Authority Graphs</title>
+<link rel="stylesheet" href="studio.css?v=28aec7d">
+<script defer src="review.js?v=ace89ac"></script><script defer src="walkthrough.js?v=d313272"></script><script defer src="studio.js?v=28aec7d"></script></head>
+<body>
+<a class="skip" href="#work">Skip to the playground</a>
+<nav><a class="logo" href="./">◈ EAGER</a><a href="./">Research</a><a aria-current="page" href="playground.html">Playground</a><a href="guide.html">Getting started</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Reference</a><a href="https://github.com/EAGER-KR/robot-evidence">GitHub ↗</a></nav>
+<main id="work">
+<header><div><small>EAGER &nbsp; / &nbsp; Interactive guide</small><h1>Explore a review in your browser</h1>
+<p>Use this simulator to change the readings, permissions and controller response. This page runs in your browser. The Python tutorial explains how to run EAGER inside your own application.</p></div>
+<div class="actions"><a class="button primary" href="guide.html">Start with one Python script</a></div></header>
+<noscript>The playground needs JavaScript. The Python tutorials work without it.</noscript>
+<div class="bar" id="try"><label>Scenario<select id="preset"><option>Pressure inspection</option><option>Seal inspection</option><option>Warehouse inventory</option><option>Cold chain</option><option>New scenario</option><option>Telescope focus</option></select></label>
+<button id="reset">Reset example</button><button id="focus">Try telescope</button><button id="open">Import JSON</button><input type="file" hidden id="load" accept=".json">
+<a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/examples/observatory.ipynb">Telescope notebook ↗</a></div>
+<p id="intro"></p>
+<p id="error" role="alert" tabindex="-1" hidden></p>
+<section class="card walk" aria-labelledby="question">
+<h2 id="question"></h2><p id="story"></p>
+<div class="timeline"><button id="play">Play from the beginning</button><button id="prev" aria-label="Previous report">←</button>
+<label for="time" id="step"></label><input type="range" id="time" min="0" step="1"><button class="primary" id="next">Next report →</button><button id="all">Show all reports</button></div>
+<div class="row"><p class="note">Watch the receiver process one report at a time. You can pause or move the slider at any point.</p><label class="check"><input type="checkbox" id="motion"> Animate the review</label></div>
+<div id="roles"></div><div id="handoff" aria-hidden="true"></div>
+<div class="hint" id="deliveryText"></div><span id="live" class="sr" aria-live="polite"></span>
+<p class="note">You are simulating a review. EAGER has no connection to real equipment. <a href="#results">Change the request or permissions</a> or <a href="#adapt">create a different application</a>.</p></section>
+<section class="workspace">
+<div class="card graph">
+<div class="row"><h2>Which reports describe the same observation?</h2><span class="tag" id="scope"></span></div>
+<p>Each box represents a source, a report or an observation. Read each arrow as a verb. Follow the report to the observation it describes. If two paths meet at the same observation, EAGER has received two reports about a single event.</p>
+<p>Choose any report in the graph to see how it affected this decision.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Evidence graph. Select a row or use the delivery table below."><div id="diagram"></div></div>
+<div id="insight" aria-live="polite"></div>
+<h3>How does EAGER reach its decision?</h3><p id="rule"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Distinct acquisitions, policy, permission and controller"><div id="reasoning"></div></div>
+<p class="note">On a small screen, scroll sideways within a graph. The review and downloaded files include only the reports received so far.</p>
+</div>
+<aside class="card dark" id="results"><small>What the receiver decides</small>
+<div aria-live="polite" aria-atomic="true"><h2 id="status"></h2><p id="why"></p></div>
+<details><summary>Compare the values returned by Python</summary><dl id="checks"></dl></details>
+<h3>Try another decision</h3><p>The requester chooses an operation. You control the permissions at the receiving station and can simulate a response from the controller. Changing those settings leaves the observations unchanged.</p>
+<div class="two"><label>Requested operation<select id="request"></select></label>
+<label>Controller response<select id="controller"><option value="null">Pending</option><option value="false">Refuse</option><option value="true">Pass</option></select></label></div>
+<label class="check"><input type="checkbox" id="current"> The application confirms that the observations are still current.</label>
+<fieldset><legend id="grantTitle">Local authorizations</legend>
+<label class="check"><input id="grant0" type="checkbox"><span id="label0"></span></label>
+<label class="check"><input id="grant1" type="checkbox"><span id="label1"></span></label></fieldset>
+<p class="note">The controller response affects the outcome only after EAGER has found enough evidence and verified permission.</p>
+</aside></section>
+<details class="card" id="adapt"><summary>Define a new situation and choose who can report observations</summary>
+<p>Describe one run of your application. Give it a short name without spaces, such as run-7. The condition is a statement that a measurement can confirm or contradict. For example, pressure_ok can mean that pressure is at most 80 kPa. Choose the operation you would request if the condition holds and the alternative if it fails.</p><p>Name the sources that the receiver trusts and the person or program making the request. The receiver counts distinct observations. It ignores copies and holds the request if observations disagree. Starting a new situation clears the reports and permissions. Save your current review first if you need it.</p>
+<form id="setup"><div class="fields">
+<label>Name of this run<input name="attempt" required></label><label>Procedure version<input name="version" required></label>
+<label>Condition to test<input name="assumption" required></label><label>Name of the method that interprets a reading<input name="model" required></label>
+<label>Operation if the condition holds<input name="operation" required></label><label>Operation if the condition fails<input name="recovery" required></label>
+<label>Permitted sources, comma separated<input name="sources" required></label><label>Who requests the operation?<input name="proposer" required></label>
+<label>How many different observations must agree?<input type="number" min="1" name="minimum" required></label>
+<label>What is measured? Leave blank if the source supplies its own conclusion.<input name="metric"></label><label>Comparison<select name="operator"><option>&lt;=</option><option>&lt;</option><option>&gt;=</option><option>&gt;</option></select></label>
+<label>Limit<input name="limit" type="number" step="any"></label><label>Unit of measurement<input name="unit"></label>
+</div><button class="primary">Start empty with these settings</button></form></details>
+<section class="card"><div class="row"><h2>Observations and reports</h2><button id="add">+ Add observation</button></div>
+<p>A source sends a report about something it observed. The report ID names the message. The observation ID names the event that the source observed. Select <b>Copy</b> to make a new report about the same observation. New reports enter after the selected step. Editing a row rebuilds the simulation.</p>
+<form id="edit" hidden><h3 id="editing"></h3><div class="fields">
+<label>Report ID<input name="report" required></label><label>Which observation does this report describe?<input name="acquisition" required></label>
+<label>Source<input name="source" required></label><label>Input<select id="kind" name="kind"><option value="number">Measurement</option><option value="support">The condition holds</option><option value="violate">The condition fails</option><option value="unknown">The source cannot tell</option></select></label>
+<label id="measure">Value <span id="unit"></span><input type="number" step="any" name="value"></label></div>
+<button class="primary">Save observation</button> <button type="button" id="cancel">Cancel</button></form>
+<div class="scroll" tabindex="0" role="region" aria-label="Delivery data"><table><thead><tr><th>Report</th><th>Source</th><th>Observation</th><th>Input</th><th>Assessment</th><th>How EAGER used it</th><th>Actions</th></tr></thead><tbody id="records"></tbody></table></div></section>
+<section class="card" id="code"><h2>Inspect and export</h2>
+<p>Choose <b>Evidence</b> to share what the sources reported. Choose <b>Private review</b> if you want to revisit this decision with the same permissions. Use <b>Import JSON</b> at the top of the page to load either file. JSON is a text format that both the browser and Python can read.</p><p>To reproduce the review outside the browser, choose <b>Python</b> and download the script. Run it in an empty folder after <a href="guide.html#install">installing EAGER</a>.</p>
+<div class="actions" id="formats"></div><p id="help"></p>
+<div class="bar"><button class="primary" id="download">Download</button><button id="copy">Copy text</button><span id="message" role="status"></span></div><pre id="out" tabindex="0"></pre>
+<p class="note">Files stay in this browser until you download or copy them. Evidence may contain sensitive observations. Keep the review, diagram and Python script private.</p></section>
+<section id="fix"><h2>Use EAGER in Python</h2><div class="actions"><a href="guide.html">Getting started</a><a href="agent.html">Agent integration</a><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">Data formats and API</a></div></section></main><footer>University of Alabama · MIND Lab &nbsp; / &nbsp; Illustrative scenarios · Research software</footer>
+</body></html>

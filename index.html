@@ -504,7 +504,7 @@ header small span{display:block;color:#526675;margin-top:2px}
 <button id="navToggle" aria-controls="navContents" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>Menu</button>
 <div id="navContents"><div id="navLinks">
 <a href="#control">Overview</a>
-<a href="guide.html">Playground</a>
+<a href="guide.html">Getting started</a>
 <a href="#lab">Demos</a>
 <a href="#preservation">Analysis</a>
 <div id="navStudies"><button id="studyToggle" aria-controls="studyLinks" aria-expanded="false">Studies <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 6 5 5 5-5"/></svg></button>
@@ -551,7 +551,7 @@ header small span{display:block;color:#526675;margin-top:2px}
 <div class="introCopy"><small>Physical AI &nbsp; / &nbsp; Knowledge representation</small>
 <h1 class="egTitle" aria-label="EAGER: Evidence and Authority Graphs for Execution Review in Physical AI"><em>EAGER</em><u>E</u>vidence and <u>A</u>uthority <u>G</u>raphs for <u>E</u>xecution <u>R</u>eview in Physical AI</h1>
 <p>When a socket shifts during insertion, should the robot continue, realign or hold? EAGER checks what the evidence supports and which operations the receiver can authorize. The controller retains a veto.</p>
-<div class="krButtons"><a class="btn" href="#control">Explore EAGER ↓</a><a class="btn" href="learn.html">Learn Python ↗</a></div>
+<div class="krButtons"><a class="btn" href="#control">Explore EAGER ↓</a><a class="btn" href="guide.html">Getting started ↗</a></div>
 </div>
 <div id="routeBox" data-route="recover">
 <div class="routeTop"><span>Live decision graph</span><button id="routePause" type="button">Pause motion</button></div>
@@ -946,17 +946,14 @@ q('Case').onchange=()=>{q('Rule').value=({duplicate:'count_reports',replay:'igno
 </script><section id="library" class="eg">
 <small>Python library &nbsp; / &nbsp; Research prototype 0.3.0</small>
 <h2>Inspect an evidence graph</h2>
-<div class="egPair"><div><div class="krButtons"><a class="btn" href="guide.html">Open playground ↗</a><a class="btn" href="learn.html">10 Python lessons ↗</a></div><p>Trace a measured value to its verdict, examine repeated observations and change the local permissions. Download a graph or replay the same review in Python. The examples run without equipment or API keys.</p>
-<p class="egNote">The paper evaluated <a href="https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4. Version 0.3.0 adds measured observations, graph inspection and private replay. The tutorials use synthetic scenarios.</p><div class="krButtons"><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">API guide ↗</a></div>
+<div class="egPair"><div><div class="krButtons"><a class="btn" href="guide.html">Run the first example ↗</a><a class="btn" href="agent.html">Integrate an agent ↗</a></div><p>EAGER runs inside your Python program. Supply observations and the operation you want to check. EAGER returns a decision that your code can inspect before asking a controller for approval. The first example needs no agent or external service.</p><p><a href="playground.html">Experiment with your own readings in the browser ↗</a></p><p class="egNote">The paper evaluated <a href="https://github.com/EAGER-KR/robot-evidence/tree/6cf0a01bff9dd2619b3dd572764348cd4b248d7c/eager-kr">version 0.1.0</a>. Version 0.1.1 adds a snapshot of the local authorization checks and a public verifier for Study 4. Version 0.3.0 adds measured observations, graph inspection and private replay. The tutorials use synthetic scenarios.</p><div class="krButtons"><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/tree/main/eager-kr">Quickstart ↗</a><a class="btn" href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/STUDIO.md">API guide ↗</a></div>
 <p><a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/EXCHANGE.md">Exchange profiles ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/eager-kr/docs/VALIDATION.md">Validation record ↗</a></p></div>
 <div class="egDemo"><div class="row"><strong>Try a pressure inspection</strong><button type="button" id="egCopy" aria-live="polite">Copy</button></div>
 <pre id="egCmd"><code>git clone https://github.com/EAGER-KR/robot-evidence.git
 cd robot-evidence
 python -m pip install ./eager-kr
-mkdir practice
-cd practice
-python ../eager-kr/examples/inspect_line.py</code></pre>
-<p>The gauge sends two reports about the same measurement. The computer waits for a second measurement before referring the supervisor’s request to the controller. Open <code>review.svg</code> to see which reports refer to the same measurement. Import <code>private.json</code> in the playground to reproduce the review.</p></div></div></section>
+python eager-kr/examples/first_review.py</code></pre>
+<p>The first reading exceeds the limit. A copy leaves the decision unchanged. After a second measurement exceeds the limit, EAGER returns <code>review</code>. The script stops before contacting a controller.</p></div></div></section>
 <section id="materials"><small>Reproducibility</small><h2>Check the results</h2>
 <p>Run <code>node verify.cjs</code> in a local copy of the repository with Node.js 18 or newer. The checks cover Studies 1–3, the recovery and joint decision bounds, and the published aggregate motion and replay tables.</p>
 <p><a href="https://github.com/EAGER-KR/robot-evidence#reproduction-map">Reproduction map ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EAGER-KR/robot-evidence/blob/main/ANALYSIS.md">Definitions and derivations ↗</a> &nbsp; · &nbsp; <a href="pilot.js" download>H2 aggregate data ↓</a></p>

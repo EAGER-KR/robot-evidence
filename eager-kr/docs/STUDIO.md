@@ -1,6 +1,6 @@
 # Build and inspect a review with EAGER 0.3.0
 
-[Playground](https://eager-kr.github.io/robot-evidence/guide.html) · [Ten lessons](https://eager-kr.github.io/robot-evidence/learn.html) · [Notebook](course.ipynb) · [Receiver](API.md) · [Exchange profiles](EXCHANGE.md)
+[Playground](https://eager-kr.github.io/robot-evidence/playground.html) · [Getting started](https://eager-kr.github.io/robot-evidence/guide.html) · [Agent integration](https://eager-kr.github.io/robot-evidence/agent.html) · [Notebook](course.ipynb) · [Receiver](API.md) · [Exchange profiles](EXCHANGE.md)
 
 ## Who knows what?
 
@@ -125,7 +125,7 @@ Use UTF-8 JSON objects with unique keys. Supply every field, including explicit 
 
 For in-memory JSON round trips, pair `graph.to_dict()` with `ObservationGraph.from_dict(data)` and `result.to_dict()` with `Inspection.from_dict(data)`. Replay constructs an isolated scenario and compares the computed trace with the stored trace. A mismatch raises ValueError. A match establishes consistency only. It cannot verify authenticity, prove safety or grant authority in your live application. The graph can still contain sensitive observations. Share only what recipients are authorized to see.
 
-The [playground](https://eager-kr.github.io/robot-evidence/guide.html) imports up to 250 deliveries. Loading evidence alone keeps the current trusted source list and minimum, clears grants and resets freshness. Configure these locally before import. A private review loads its own simulated settings. Only the selected prefix is exported. For signed reports spanning attempts, use the full [Receiver](API.md) history. The separate RDF and GraphML adapters implement the research profile and do not preserve the numeric extension.
+The [playground](https://eager-kr.github.io/robot-evidence/playground.html) imports up to 250 deliveries. Loading evidence alone keeps the current trusted source list and minimum, clears grants and resets freshness. Configure these locally before import. A private review loads its own simulated settings. Only the selected prefix is exported. For signed reports spanning attempts, use the full [Receiver](API.md) history. The separate RDF and GraphML adapters implement the research profile and do not preserve the numeric extension.
 
 ## Acceptance exercise
 

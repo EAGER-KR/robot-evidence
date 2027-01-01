@@ -2,60 +2,34 @@
 
 **Kaushik Roy and Ashraf Abdul-Muumin** · MIND Lab, The University of Alabama
 
-[Interactive companion](https://eager-kr.github.io/robot-evidence/) · [Framework](https://eager-kr.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://eager-kr.github.io/robot-evidence/#exchange) · [Joint state explorer](https://eager-kr.github.io/robot-evidence/#joint) · [Experiments](https://eager-kr.github.io/robot-evidence/#study1) · [Unitree H2](https://eager-kr.github.io/robot-evidence/#pilot)
+EAGER is a Python library that checks whether a proposed operation has enough evidence and the required local permission to go to a controller. Your script supplies the observations, permission and requested action. EAGER returns a decision. It never operates equipment.
 
-A supervisor wants to inspect a production line. A gauge sends the receiving computer three reports about high pressure. Two reports describe the same measurement. How can the computer determine whether the supervisor has enough evidence and permission to ask the equipment controller for an inspection?
-
-EAGER runs on the receiving computer. It identifies which observations the reports describe, checks whether they agree and consults the supervisor’s local permissions. The controller may still refuse the request. EAGER itself never operates the equipment.
-
-**[Try the playground](https://eager-kr.github.io/robot-evidence/guide.html)** · [Ten Python tutorials](https://eager-kr.github.io/robot-evidence/learn.html) · [Notebook](eager-kr/docs/course.ipynb) · [Input and output reference](eager-kr/docs/STUDIO.md)
-
-**[Try the telescope review](https://eager-kr.github.io/robot-evidence/guide.html#telescope)** · [Run the acceptance notebook](eager-kr/examples/observatory.ipynb). Three exposures yield four reports. Predict the effect of a duplicate, a revoked grant and a contrary observation.
+**[Getting started with EAGER](https://eager-kr.github.io/robot-evidence/guide.html)** · [Using an existing agent](https://eager-kr.github.io/robot-evidence/agent.html) · [API reference](eager-kr/docs/STUDIO.md)
 
 ## Start here
 
-Suppose two distinct high pressure readings are required for an inspection. A report about the same sample arrives twice. Follow the two paths into A, then add B in the playground.
-
-```mermaid
-flowchart TD
-  R1["Report r1 · 87 kPa"] --> A["Sample A"]
-  R2["Report r2 · 87 kPa"] --> A
-  R3["Report r3 · 91 kPa"] --> B["Sample B"]
-  A --> V["Both exceed 80 kPa"]
-  B --> V
-  V --> C["Candidate · inspect"]
-  C --> D["Review request"]
-  G["Local grant for inspection"] --> D
-  F["Current readings"] --> D
-  D --> P["Controller pending"]
-```
-
-Use a new directory, Git and Python 3.10 or later. The example writes three files into the working directory, replacing existing files with the same names.
+You need Python 3.10 or later and Git. The example runs in one Python process with no agent, server, hardware or API key. Open a terminal and run
 
 ```bash
 git clone https://github.com/EAGER-KR/robot-evidence.git
 cd robot-evidence
 python -m pip install ./eager-kr
-mkdir practice
-cd practice
-python ../eager-kr/examples/inspect_line.py
+python eager-kr/examples/first_review.py
 ```
 
-The gauge first measures 87 kPa and sends a report about measurement A. Its second report describes A again. EAGER returns `hold` both times because the facility requires two different measurements above 80 kPa. The gauge then measures 91 kPa and reports measurement B. The receiving computer checks the supervisor’s permission and returns `review`. The controller may now consider the request.
+## First review
 
-- Open **review.svg** in your browser. The arrows show why reports r1 and r2 both refer to measurement A.
-- Open **evidence.json** in a text editor. Compare the report names with the measurement names. This is the information a second station can receive.
-- Choose **Import JSON** in the [playground](https://eager-kr.github.io/robot-evidence/guide.html) and load **private.json**. The browser checks whether it can reproduce the decision using the recorded local permissions. Keep this file private.
+A supervisor is permitted to request an inspection when two separate pressure measurements exceed 80 kPa and no measurement contradicts them. The [example script](eager-kr/examples/first_review.py) supplies the readings directly. The gauge and supervisor are names in the data. The script never connects to a device.
 
-| I want to | Start here |
-|---|---|
-| Learn the API or adapt it to a new application | [First review](eager-kr/README.md#first-review) · [Interactive guide](https://eager-kr.github.io/robot-evidence/guide.html) |
-| Diagnose a hold or configure a new procedure | [Troubleshooting](eager-kr/README.md#troubleshooting) · [Advanced API](eager-kr/docs/API.md) |
-| Exchange records across agents | [Graph exchange](eager-kr/docs/EXCHANGE.md) |
-| Reproduce the studies | [Replication map](#reproduction-map) · [Validation scope](eager-kr/docs/VALIDATION.md) |
-| Identify the evaluated code, current version and reuse terms | [Release record](RELEASES.md) · [Citation](CITATION.cff) |
+| What your program supplies | What EAGER returns | What your program can do |
+|---|---|---|
+| Report r1 about measurement A, 87 kPa | `hold` | Wait for a second measurement. |
+| Report r2 about the same A | `hold` | Keep waiting. A copy adds no evidence. |
+| Report r3 about measurement B, 91 kPa | `review` | Ask the controller to consider the inspection. |
 
-Run `cd ..` to return to the repository root before following the research instructions below.
+The call `result = job.review("inspect", current=True)` returns an `Inspection` object. Read `result.status` to decide what to do next. The example assumes the readings are fresh. Your own application must check that assumption. The controller response remains pending until you supply it.
+
+[Python package](eager-kr/) · [Browser playground](https://eager-kr.github.io/robot-evidence/playground.html) · [Research results](https://eager-kr.github.io/robot-evidence/) · [Reproduction map](#reproduction-map) · [Release record](RELEASES.md)
 
 ## Research problem
 
