@@ -1,8 +1,25 @@
-# A Knowledge Representation Framework for Secure and Robust Control and Recovery in Physical AI
+# EAGER: Evidence and Authority Graphs for Execution Review in Physical AI
 
 **Kaushik Roy and Ashraf Abdul-Muumin** · MIND Lab, The University of Alabama
 
-[Interactive companion](https://kauroy1994.github.io/robot-evidence/) · [Framework](https://kauroy1994.github.io/robot-evidence/#control) · [Joint state explorer](https://kauroy1994.github.io/robot-evidence/#joint) · [Experiments](https://kauroy1994.github.io/robot-evidence/#study1) · [Unitree H2](https://kauroy1994.github.io/robot-evidence/#pilot)
+[Interactive companion](https://kauroy1994.github.io/robot-evidence/) · [Framework](https://kauroy1994.github.io/robot-evidence/#control) · [Python library](eager-kr/) · [Graph exchange](https://kauroy1994.github.io/robot-evidence/#exchange) · [Joint state explorer](https://kauroy1994.github.io/robot-evidence/#joint) · [Experiments](https://kauroy1994.github.io/robot-evidence/#study1) · [Unitree H2](https://kauroy1994.github.io/robot-evidence/#pilot)
+
+## Try EAGER
+
+EAGER checks whether the reports delivered to a receiver justify an operation under its procedure and local grants. The controller retains a separate veto. The preliminary Python implementation issues no motor commands.
+
+```bash
+git clone https://github.com/kauroy1994/robot-evidence.git
+cd robot-evidence/eager-kr
+python -m pip install .
+python examples/review.py
+python examples/hidden_loss.py
+python -m unittest discover -s tests -v
+```
+
+Use Python 3.10 or newer. The core has no runtime dependencies. For N-Triples, JSON-LD and GraphML, install `python -m pip install '.[exchange]'` and run `python examples/exchange.py`. Install from source as `eager-kr` and import `eager_kr`.
+
+[Quickstart](eager-kr/README.md) · [API](eager-kr/docs/API.md) · [Exchange profiles](eager-kr/docs/EXCHANGE.md) · [Validation record](eager-kr/docs/VALIDATION.md)
 
 ## Research problem
 
@@ -24,6 +41,9 @@ The distinction matters twice. Two executions can look identical to a receiver e
 
 | Question | Result under the stated assumptions |
 |---|---|
+| How much state preserves alignment and the full motion choice? | With three IDs and threshold two, alignment alone needs 10 states, joint selection 18 and both together 26. The public verifier checks 50,462,976 history–addition pairs. |
+| Does exchange preserve decisions? | All six directed translations matched centralized review on the same 369,024 decisions per direction. The reference sees the reports actually delivered. |
+| Can current agreement conceal information loss? | Keeping only the last report per acquisition changed the state on 19,864 of 123,008 deliveries. In 588, current decisions agreed but a common addition separated them. |
 | How much state preserves both branches? | Four special states and each nonempty single-sign set below its own threshold. With four IDs and both thresholds at two the minimum is 12 states, requiring four bits for an index. |
 | Can a controller repair missing context? | In 14,336 assignments, default substitution gave 768 false reviews. The independently varied controller bit left 384 incorrect clearances. |
 | Which missing fields force errors? | With acquisition IDs removed, a rule allowing zero false admissions can retain 98 of 128 eligible inputs. With attempt, procedure version or issuer permission removed individually, it retains none. |
@@ -34,7 +54,7 @@ These are exact counts on specified finite populations and comparisons on stored
 
 ## Reproduction map
 
-Use Node.js 18 or newer. No packages, API keys or network calls are needed to run the enumerations. To explore offline, keep the scripts and stylesheet beside [index.html](index.html) and open it in a browser. The optional robot photograph is loaded from Unitree.
+For the JavaScript checks below, start at the repository root with Node.js 18 or newer. No packages, API keys or network calls are needed to run the enumerations. To explore offline, keep the scripts and stylesheet beside [index.html](index.html) and open it in a browser. The optional robot photograph is loaded from Unitree.
 
 ```bash
 node control.js
@@ -48,12 +68,15 @@ node verify.cjs
 |---|---|
 | Figure 1 and Table 1 | [Framework](https://kauroy1994.github.io/robot-evidence/#control) and [formats](https://kauroy1994.github.io/robot-evidence/#views). Conceptual mappings, not tests of deployed protocols. |
 | Figures 2–4 | Insertion schematic, [graph views](https://kauroy1994.github.io/robot-evidence/#views) and [evidence lab](https://kauroy1994.github.io/robot-evidence/#lab) in index.html. |
-| Figures 5–6 and Proposition 1 | [History comparisons](https://kauroy1994.github.io/robot-evidence/#preservation) and [verify.cjs](verify.cjs) compare future-answer vectors with exact summary states for all thresholds 1–6 on six IDs. |
-| Joint corollary · Appendix C.4 | [joint.js](joint.js) enumerates both signs, all 16 threshold pairs and all 256 × 256 history–addition pairs per setting. [Run it in the browser](https://kauroy1994.github.io/robot-evidence/#joint). |
-| Table 2 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
-| Table 3 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
-| Tables 4–5 · Study 3 and Proposition 2 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
-| Table 6 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
+| Figures 5–6 and the single-branch bound | [History comparisons](https://kauroy1994.github.io/robot-evidence/#preservation) and [verify.cjs](verify.cjs) compare future-answer vectors with exact summary states for all thresholds 1–6 on six IDs. |
+| Two-branch bound | [joint.js](joint.js) enumerates both signs, all 16 threshold pairs and all 256 × 256 history–addition pairs per setting. [Run it in the browser](https://kauroy1994.github.io/robot-evidence/#joint). |
+| Table 3 · Study 1 | [control.js](control.js) enumerates 14,336 assignments. Default substitution gives 768 false reviews and 384 incorrect clearances. |
+| Table 4 · Study 2 | [enumeration.js](enumeration.js) groups 21,952 assignments. M minimizes total errors. W minimizes missed eligible cases at zero false admissions. |
+| Tables 5–6 · Study 3 | [sensitivity.js](sensitivity.js) enumerates 16 copy settings and 4,096 ordered subset pairs per merge threshold. [verify.cjs](verify.cjs) independently evaluates Appendix D’s multiplicity recurrence and closed-form overlap counts. |
+| Theorem 1 · Combined queries | [Proof outline](ANALYSIS.md#alignment-and-joint-selection) and [exhaustive CPU check](eager-kr/validation/theory.py). Use the [validation instructions](eager-kr/docs/VALIDATION.md#public-checks). |
+| Table 2 · Study 4 · Reader Appendix F | [Exchange explorer](https://kauroy1994.github.io/robot-evidence/#exchange), [worked example](eager-kr/examples/hidden_loss.py) and [aggregate results](ANALYSIS.md#distributed-graph-exchange). The full six-route replay uses private archives. |
+| Reader Appendix G | [Python implementation](eager-kr/), [tested examples](eager-kr/examples/) and [validation scope](eager-kr/docs/VALIDATION.md). |
+| Table 7 · H2 | [Intervention explorer](https://kauroy1994.github.io/robot-evidence/#pilot). The 16 motion summaries and 36 replay cells in [pilot.js](pilot.js) are public aggregates. Run `node pilot.js` to emit JSON. |
 | Reader Appendix D · slot alphabet | [enumeration.js](enumeration.js) defines seven slot states, copy flags and local checks. Empty-slot masks remain distinct assignments. |
 | Reader Appendix E · policy, controller and contact tables | The replay uses six policies on six report conditions. See [scoring and paired inference](ANALYSIS.md#simulation-and-replay). [Matrix](https://kauroy1994.github.io/robot-evidence/#matrix) and [refresh sensitivity](https://kauroy1994.github.io/robot-evidence/#refresh) display the aggregate findings. |
 

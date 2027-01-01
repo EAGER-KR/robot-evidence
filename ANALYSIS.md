@@ -1,4 +1,4 @@
-# Decision preservation for continuation and recovery
+# EAGER · Decision preservation for continuation and recovery
 
 [Framework](https://kauroy1994.github.io/robot-evidence/#control) · [Compare histories](https://kauroy1994.github.io/robot-evidence/#preservation) · [Joint verification](https://kauroy1994.github.io/robot-evidence/#joint) · [Reproduction map](README.md#reproduction-map)
 
@@ -62,6 +62,40 @@ For recovery alone, any support blocks the request permanently under additions. 
 | 4 | 18 | 22 | 28 | 32 |
 
 There are 16 × 256 × 256 = 1,048,576 evaluations. This finite check supplements the proof.
+
+## Alignment and joint selection
+
+Each validated pair associates an acquisition with one of four recommendations, 00, 01, 10 or 11. The first bit specifies lateral realignment and the second bracing. The queries ask for the first bit alone and the complete recommendation. A uniform choice needs at least $k$ distinct acquisitions. Disagreement on the requested coordinates forces a hold. A 00 decision means insert without either intervention. It differs from a hold.
+
+Let $S=\sum_{i=0}^{k-1}\binom{n}{i}$ for $1\le k\le n$. Assume fixed scope, stable validation and arbitrary overlap. Each uniform label has $S$ possible nonempty states, one for every nonempty subthreshold subset and one for saturation. Empty and conflict add two more. Alignment needs $2+2S$ states and the full choice needs $2+4S$.
+
+**Theorem 1.** Returning both answers requires $2+6S$ states. Empty and uniform joint histories already determine alignment. In joint conflict the first bits can still agree. Keep one of $2S$ uniform alignment states or the absorbing alignment conflict. Together these give $1+4S+2S+1$ states. Every additional state is reachable because different valid reports for a single acquisition may disagree on the second bit. Merging both validated summaries separately suffices. For necessity, any two distinct reachable pairs differ in one component. A common addition separating that component also separates the pair. For alignment alone any such addition can be lifted to full recommendations by choosing the second bit. The bound counts distinguishable states, independent of object size or serialization.
+
+| IDs | Threshold | Alignment | Full choice | Both answers |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 4 | 6 | 8 |
+| 2 | 1 | 4 | 6 | 8 |
+| 2 | 2 | 8 | 14 | 20 |
+| 3 | 1 | 4 | 6 | 8 |
+| 3 | 2 | 10 | 18 | 26 |
+| 3 | 3 | 16 | 30 | 44 |
+
+## Distributed graph exchange
+
+Two agents each have 124 nonempty records over three IDs. Eight delivery conditions yield 123,008 deliveries. Each supplies three decisions across two alignment branches and joint selection. Six directed conversions between N-Triples, JSON-LD and GraphML reuse these cases. The centralized reference admits 24,860 and withholds 344,164 decisions per direction. All routes share the same vocabulary. Agreement with delivered evidence cannot establish completeness.
+
+| Rule | False admissions per direction | Misses per direction |
+|---|---:|---:|
+| Complete exchange | 0 | 0 |
+| Rename sender identifiers | 564 | 492 |
+| Collapse acquisition identifiers | 4,148 | 2,444 |
+| Assume current attempt | 660 | 7,960 |
+| Keep last report per acquisition | 24,924 | 0 |
+| Sum local counts | 540 | 0 |
+| Take maximum local count | 0 | 900 |
+| Validate report IDs locally | 168 | 492 |
+
+The last-report rule changed the summary in 19,864 deliveries and the current answer tuple in 19,276. A common addition exposed the difference in each of the other 588. For example, A reports 00 and 11. Both the full record and the abbreviated record containing only 11 initially hold. After B reports 11, the abbreviated record permits both interventions while the full record preserves the conflict. [Run this example](eager-kr/examples/hidden_loss.py).
 
 ## When the assumptions change
 

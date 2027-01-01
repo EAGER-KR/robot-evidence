@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eager-kr"
+version = "0.1.0"
+description = "Evidence and Authority Graphs for Execution Review"
+readme = "README.md"
+requires-python = ">=3.10"
+classifiers = ["Development Status :: 3 - Alpha", "Intended Audience :: Science/Research"]
+
+[project.optional-dependencies]
+exchange = ["rdflib>=7.1.4,<8", "networkx>=3.4,<4"]
+validation = ["numpy==2.2.6", "rdflib==7.1.4", "networkx==3.4.2", "pyparsing==3.2.3"]
+
+[tool.setuptools]
+packages = ["eager_kr"]
