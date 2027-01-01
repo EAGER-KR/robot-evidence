@@ -6,7 +6,7 @@
 
 Run `python -m unittest discover -s tests -v` from eager-kr with Node 18+ available. The suite runs ten course examples and solutions, checks graph exchange, local replay, measured disputes, permission scope and compares the browser evaluator with Python over 1,729 snapshots. The grid has nine sign pairs, two grant states, two freshness flags, three controller inputs, two requests and eight delivery prefixes, plus one measured seal review. It exercises an exported Python script. This finite regression check does not establish equivalence for all inputs or assess usability with independent participants.
 
-Rebuild the tutorials from a checkout with an installed package using `python validation/course.py`. The build writes the lesson page, notebook and first example. Each exercise runs in its lesson's namespace in a temporary directory.
+Rebuild the tutorials from a checkout with an installed package using `python validation/course.py`. The build executes first_review.py, verifies every recorded step against a full run, checks agent_review.py with and without permission and writes guide.html and agent.html. It also rebuilds the optional ten-example notebook and inspect_line.py. Each exercise runs in its lesson's namespace in a temporary directory.
 
 ## Version 0.2.0 diagnostics
 
