@@ -245,11 +245,14 @@ class Inspection:
         return self.decision.status
 
     def explain(self):
-        p = self.graph.procedure
-        k = self.decision.context.min_acquisitions
-        return (f"{self.status.upper()} {self.request.operation} | {p.assumption} | "
-                f"support {list(self.support)}, violate {list(self.violate)}, need {k}. "
-                + " ".join(self.reasons) + f" Permission {self.permission}. Controller {self.controller}.")
+        """Render the reasoning in sentences. Use trace() for stable machine fields."""
+        from .drawing import explanation
+        return " ".join(explanation(self))
+
+    def explain_reports(self):
+        """One explanation per delivery, including duplicates and excluded reports."""
+        from .drawing import describe
+        return tuple(describe(row, step) for row, step in zip(self.graph.rows, self.steps))
 
     def trace(self):
         return dict(status=self.status, support=list(self.support), violate=list(self.violate),
